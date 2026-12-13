@@ -1,6 +1,6 @@
 // Frontend Satu Data Satpol PP Samarinda.
 // Isi API_URL dengan URL Web App Google Apps Script (berakhiran /exec). Jangan menaruh password/token rahasia di file ini.
-const API_URL = '';
+const API_URL = 'URL-yang-disalin';
 
 const S = { token: sessionStorage.getItem('sd_token') || '', user: null, units: [], page: 'dashboard' };
 const $ = (q, r = document) => r.querySelector(q);
