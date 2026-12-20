@@ -4,39 +4,130 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Satu Data - Satpol PP Kota Samarinda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <style>
-:root{--pri:#1e3a5f;--acc:#c8962e;--bg:#f4f6f9;--bd:#dde3ea;--tx:#1d2733;--mut:#6b7785;--dng:#b3261e}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
-header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-header h1{font-size:17px;margin:0;flex:1}header small{opacity:.8;display:block;font-weight:400}
-button,.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
-button.sec{background:#fff;color:var(--pri);border:1px solid var(--bd)}button.dng{background:var(--dng)}button.acc{background:var(--acc)}
-nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd)}
-nav button{background:#fff;color:var(--tx);border:1px solid var(--bd);white-space:nowrap}nav button.on{background:var(--pri);color:#fff}
-main{padding:16px;max-width:1200px;margin:auto}
-.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
-.stat{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px}.stat b{font-size:26px;display:block;color:var(--pri)}.stat span{color:var(--mut);font-size:13px}
-input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
-label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
-.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar input,.bar select{width:auto;flex:1;min-width:140px}
-.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
-th{background:#eef2f7;position:sticky;top:0}td.n{text-align:right}
-.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:10}
-.modal.show{display:flex}.modal .box{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:560px}
-.login{max-width:360px;margin:12vh auto}.err{color:var(--dng);font-size:13px;min-height:18px}
-.hide{display:none!important}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
-.badge{background:#eef2f7;border-radius:6px;padding:2px 8px;font-size:12px}
-.bc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bc .l{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.bc .t{flex:1}.bc i{display:block;height:16px;background:var(--pri);border-radius:4px;min-width:2px}.bc i.a{background:var(--acc)}.bc b{font-size:12px;min-width:70px;text-align:right}
-.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
-#printArea{display:none}
-#printArea{color:#000;font-family:"Times New Roman",serif}
+:root{--ink:#10231f;--pine:#17362e;--pine2:#21493e;--brass:#b8892b;--brass-s:#f5ecd3;--paper:#f2f4f1;--card:#fff;--line:#dce3de;--mut:#5b6a64;--red:#b3392b;--red-s:#fbe8e4;--ok:#26704a;--ok-s:#e1f1e7;--warn:#8a5a00;--warn-s:#fbefd0;--r:14px}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--paper);color:var(--ink);font-size:14.5px;line-height:1.5}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #3a8a74;outline-offset:2px}
+.hide{display:none!important}
+.ic{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* masuk */
+.auth{min-height:100vh;display:grid;grid-template-columns:1.05fr 1fr}
+.art{background:var(--pine);color:#e9efe9;padding:48px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.art h1{font-size:46px;line-height:1.05;margin:0 0 14px;letter-spacing:-.02em;font-weight:700}
+.art p{max-width:34ch;color:#b9c8c0;font-size:16px;margin:0}
+.art .big{position:absolute;right:-70px;bottom:-80px;width:400px;height:400px;opacity:.13;stroke:#fff;fill:none;stroke-width:.7}
+.mark{width:46px;height:46px;border-radius:12px;background:var(--brass);color:var(--ink);display:grid;place-items:center;flex:none}
+.mark .ic{width:24px;height:24px}
+.formside{display:grid;place-items:center;padding:32px}
+.formbox{width:100%;max-width:360px}
+.err{color:var(--red);min-height:20px;font-size:13px;margin:10px 0}
+@media(max-width:800px){.auth{grid-template-columns:1fr}.art{padding:28px;gap:28px}.art h1{font-size:34px}.art .big{display:none}}
+
+/* kerangka */
+.shell{display:grid;grid-template-columns:248px 1fr;min-height:100vh}
+.side{background:var(--pine);color:#dfe8e2;display:flex;flex-direction:column;padding:18px 14px;position:sticky;top:0;height:100vh}
+.brand{display:flex;gap:10px;align-items:center;padding:4px 6px 20px}
+.brand b{display:block;color:#fff;font-size:16px;line-height:1.2}.brand small{color:#9fb3a9;font-size:12px}
+.side nav{display:flex;flex-direction:column;gap:2px;flex:1;overflow:auto}
+.side nav button{display:flex;align-items:center;gap:10px;background:none;border:0;color:#cfdcd4;padding:10px 12px;border-radius:10px;cursor:pointer;text-align:left;font-weight:500}
+.side nav button:hover{background:rgba(255,255,255,.07)}
+.side nav button.on{background:var(--pine2);color:#fff;box-shadow:inset 3px 0 0 var(--brass)}
+.me{border-top:1px solid rgba(255,255,255,.12);padding-top:12px}
+.me b{display:block;color:#fff}.me small{color:#9fb3a9;display:block;margin-bottom:10px}
+.content{min-width:0}
+.top{display:flex;align-items:center;gap:12px;padding:22px 28px 6px}
+.top h2{margin:0;font-size:24px;letter-spacing:-.01em;line-height:1.2}.top p{margin:2px 0 0;color:var(--mut)}
+main{padding:14px 28px 40px;max-width:1280px}
+.ib.menu{display:none}
+.scrim{display:none;position:fixed;inset:0;background:rgba(16,35,31,.45);z-index:20}
+@media(max-width:900px){
+  .shell{grid-template-columns:1fr}
+  .side{position:fixed;z-index:30;left:0;top:0;width:262px;transform:translateX(-100%);transition:transform .2s}
+  .side.open{transform:none}.scrim.show{display:block}
+  .ib.menu{display:inline-grid}.top{padding:16px 16px 4px}main{padding:10px 16px 32px}
+}
+
+/* tombol & isian */
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;border-radius:10px;padding:9px 14px;cursor:pointer;font-weight:600}
+.btn:hover{border-color:#b3c1ba}
+.btn.primary{background:var(--brass);border-color:var(--brass);color:var(--ink)}.btn.primary:hover{background:#c8982f}
+.btn.dark{background:var(--pine);border-color:var(--pine);color:#fff}.btn.dark:hover{background:var(--pine2)}
+.btn.block{width:100%;justify-content:center}
+.btn:disabled{opacity:.6;cursor:wait}
+.side .btn{background:transparent;color:#dfe8e2;border-color:rgba(255,255,255,.22);width:100%;justify-content:center}
+.side .btn:hover{background:rgba(255,255,255,.08)}
+.ib{width:36px;height:36px;display:inline-grid;place-items:center;border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;padding:0}
+.ib:hover{background:#f1f5f2}.ib.del{color:var(--red)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
+input:hover,select:hover,textarea:hover{border-color:#b3c1ba}
+input[type=checkbox]{width:auto}
+label.l{display:block;font-size:13px;font-weight:600;margin:0 0 5px}
+
+/* panel & tabel */
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r)}
+.tools{display:flex;gap:10px;flex-wrap:wrap;padding:14px;border-bottom:1px solid var(--line);align-items:center}
+.tools select{width:auto;max-width:240px}.grow{flex:1}
+.search{position:relative;flex:1 1 220px;max-width:340px}
+.search .ic{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--mut)}.search input{padding-left:36px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th{text-align:left;font-size:12.5px;font-weight:600;color:var(--mut);background:#f6f8f6;padding:10px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:11px 14px;border-bottom:1px solid #edf1ee;white-space:nowrap;vertical-align:middle}
+tbody tr:hover{background:#f9fbf9}
+td.n,th.n{text-align:right}
+.acts{display:flex;gap:6px;justify-content:flex-end}
+.foot{padding:10px 14px;color:var(--mut);font-size:13px}
+.badge{display:inline-block;border-radius:999px;padding:2px 10px;font-size:12.5px;font-weight:600;background:#eceff0;color:#44524c}
+.badge.ok{background:var(--ok-s);color:var(--ok)}.badge.warn{background:var(--warn-s);color:var(--warn)}.badge.bad{background:var(--red-s);color:var(--red)}
+.chip{background:var(--brass-s);color:#5d4410;border-radius:6px;padding:2px 8px;font-size:12.5px}
+.empty{padding:52px 16px;text-align:center;color:var(--mut)}.empty b{display:block;color:var(--ink);font-size:16px;margin-bottom:4px}
+
+/* dashboard */
+.dash{display:grid;grid-template-columns:minmax(300px,1fr) 2fr;gap:16px}
+.hero{padding:22px;display:flex;gap:22px;align-items:center;flex-wrap:wrap}
+.ring{--p:0;width:150px;height:150px;border-radius:50%;background:conic-gradient(var(--brass) calc(var(--p)*1%),#e6ebe7 0);display:grid;place-items:center;position:relative;flex:none}
+.ring::before{content:"";position:absolute;inset:16px;background:#fff;border-radius:50%}
+.ring b{position:relative;font-size:32px;letter-spacing:-.02em}
+.hero h3{margin:0 0 8px;font-size:16px}.hero dl{margin:0}.hero dt{color:var(--mut);font-size:13px}.hero dd{margin:0 0 8px;font-weight:700;font-size:17px;font-variant-numeric:tabular-nums}
+.tiles{display:grid;grid-template-columns:repeat(2,1fr);gap:16px}
+.tile{padding:18px}.tile span{color:var(--mut);font-size:13px;display:block}.tile b{font-size:30px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px;margin-top:16px}
+.charts .panel{padding:18px}.charts h3{margin:0 0 10px;font-size:15px}
+.bc{display:grid;grid-template-columns:130px 1fr 56px;gap:10px;align-items:center;margin:10px 0;font-size:13px}
+.bc .l{line-height:1.25}
+.bc .t{background:#e9eeea;border-radius:6px;height:10px;overflow:hidden}
+.bc i{display:block;height:100%;background:var(--pine2);border-radius:6px}.bc i.a{background:var(--brass)}
+.bc b{text-align:right;font-variant-numeric:tabular-nums}
+.note{color:var(--mut);font-size:13px;margin:10px 0 0}
+@media(max-width:900px){.dash{grid-template-columns:1fr}}
+
+/* panel geser (form) */
+.modal{position:fixed;inset:0;background:rgba(16,35,31,.45);display:none;justify-content:flex-end;z-index:40}
+.modal.show{display:flex}
+.box{background:#fff;width:min(540px,100%);height:100%;overflow:auto;padding:24px;animation:in .18s ease-out}
+@keyframes in{from{transform:translateX(24px);opacity:0}to{transform:none;opacity:1}}
+.bh{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}.bh h3{margin:0;font-size:20px}
+.fg{display:grid;grid-template-columns:1fr 1fr;gap:14px}.fg .wide{grid-column:1/-1}
+.bf{display:flex;gap:10px;justify-content:flex-end;margin-top:22px;position:sticky;bottom:0;background:#fff;padding:12px 0 0}
+@media(max-width:560px){.fg{grid-template-columns:1fr}}
+
+#toastBox{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:#fff;padding:10px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.2s;z-index:60}
+#toastBox.show{opacity:1;transform:translate(-50%,0)}#toastBox.bad{background:var(--red)}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+/* cetak */
+#printArea{display:none;color:#000;font-family:"Times New Roman",serif}
 #printArea .kop{text-align:center;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:14px;line-height:1.3}
 #printArea .kop b{font-size:18px;display:block}#printArea .kop small{font-size:12px}
 #printArea h3{text-align:center;margin:8px 0 12px;font-size:15px;text-transform:uppercase}
-#printArea table{font-size:11px}#printArea th,#printArea td{border:1px solid #000;white-space:normal;position:static;padding:4px 6px;background:none}
+#printArea table{font-size:11px}#printArea th,#printArea td{border:1px solid #000;white-space:normal;padding:4px 6px;background:none;color:#000}
 #printArea .ttd{margin:28px 0 0 auto;width:260px;text-align:center;font-size:13px;page-break-inside:avoid}
 @media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}@page{size:A4 landscape;margin:14mm}}
 </style>
@@ -49,29 +140,58 @@ const SUPABASE_URL = "https://ozxtveilrvhvekjsgalz.supabase.co";
 const SUPABASE_KEY = "sb_publishable_Sg8F7CGuSqr_LWARJL3g2w_4GFVahbG";
 </script>
 
-<div id="loginView" class="login card">
-  <h2 style="margin-top:0">Satu Data<br><small style="font-weight:400;color:var(--mut)">Satpol PP Kota Samarinda</small></h2>
-  <label>Email</label><input id="email" type="email" autocomplete="username">
-  <label>Kata sandi</label><input id="pass" type="password" autocomplete="current-password">
-  <p class="err" id="loginErr"></p>
-  <button style="width:100%" onclick="login()">Masuk</button>
+<div id="loginView" class="auth">
+  <section class="art">
+    <div class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+    <div>
+      <h1>Satu Data</h1>
+      <p>Data personel, penegakan, aset, dan anggaran Satpol PP Kota Samarinda dalam satu tempat.</p>
+    </div>
+    <svg class="big" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/></svg>
+  </section>
+  <section class="formside">
+    <form class="formbox" onsubmit="login(event)">
+      <h2 style="margin:0 0 4px;font-size:26px">Masuk</h2>
+      <p style="color:var(--mut);margin:0 0 24px">Gunakan akun yang diberikan admin.</p>
+      <label class="l" for="email">Email</label>
+      <input id="email" type="email" autocomplete="username" required>
+      <label class="l" for="pass" style="margin-top:14px">Kata sandi</label>
+      <input id="pass" type="password" autocomplete="current-password" required>
+      <p class="err" id="loginErr" role="alert"></p>
+      <button class="btn dark block" id="loginBtn">Masuk</button>
+    </form>
+  </section>
 </div>
 
-<div id="appView" class="hide">
-  <header>
-    <h1>Satu Data Satpol PP Kota Samarinda<small id="who"></small></h1>
-    <button class="sec" onclick="logout()">Keluar</button>
-  </header>
-  <nav id="nav"></nav>
-  <main id="main"></main>
+<div id="appView" class="shell hide">
+  <aside class="side" id="side">
+    <div class="brand">
+      <div class="mark"><svg class="ic" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></div>
+      <div><b>Satu Data</b><small>Satpol PP Kota Samarinda</small></div>
+    </div>
+    <nav id="nav" aria-label="Menu utama"></nav>
+    <div class="me">
+      <b id="meName"></b><small id="meRole"></small>
+      <button class="btn" onclick="logout()"><svg class="ic" viewBox="0 0 24 24"><path d="M10 4H5v16h5M15 8l4 4-4 4M19 12H9"/></svg>Keluar</button>
+    </div>
+  </aside>
+  <div class="scrim" id="scrim" onclick="closeNav()"></div>
+  <div class="content">
+    <div class="top">
+      <button class="ib menu" onclick="toggleNav()" aria-label="Buka menu"><svg class="ic" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></svg></button>
+      <div><h2 id="pageTitle"></h2><p id="pageSub"></p></div>
+    </div>
+    <main id="main"></main>
+  </div>
 </div>
 
 <div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div id="toastBox" role="status" aria-live="polite"></div>
 <div id="printArea"></div>
 
 <script>
 const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
-let me = null, bidang = [], cur = "dashboard", rows = [];
+let me = null, bidang = [], cur = "dashboard", rows = [], toastTimer;
 
 // ---------- Konfigurasi modul (tabel & kolom) ----------
 const MODUL = {
@@ -99,16 +219,46 @@ const MODUL = {
     {k:"keterangan",l:"Keterangan"}], order:"tahun", desc:1 }
 };
 
+const PAGES = {
+  dashboard:["Dashboard","Ringkasan data seluruh bidang"],
+  personel:["Personel","Daftar pegawai Satpol PP"],
+  penegakan:["Penegakan","Catatan penertiban, operasi, dan patroli"],
+  aset:["Aset/Sarpras","Sarana dan prasarana per bidang"],
+  kegiatan_anggaran:["Kegiatan & Anggaran","Program, kegiatan, dan serapan anggaran"],
+  pengguna:["Pengguna","Atur peran, bidang, dan status akun"]
+};
+const ICON = {
+  dashboard:'<rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/>',
+  personel:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.2c2.6.2 4.5 2 4.5 4.8"/>',
+  penegakan:'<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/>',
+  aset:'<path d="M3 7.5L12 3l9 4.5v9L12 21l-9-4.5z"/><path d="M3 7.5l9 4.5 9-4.5M12 12v9"/>',
+  kegiatan_anggaran:'<path d="M5 20V11M12 20V4M19 20v-6"/>',
+  pengguna:'<circle cx="10" cy="8" r="3.5"/><path d="M3 20c0-3.5 3-6 7-6"/><circle cx="18" cy="17" r="2.5"/><path d="M18 12.5v1M18 20.5v1M13.5 17h1M21.5 17h1"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>', download:'<path d="M12 4v11M7 11l5 5 5-5M5 20h14"/>',
+  printer:'<path d="M7 9V3h10v6M7 17H4v-7h16v7h-3M7 14h10v7H7z"/>', edit:'<path d="M4 20h4L19 9l-4-4L4 16z"/>',
+  trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>', search:'<circle cx="11" cy="11" r="6"/><path d="M20 20l-4-4"/>',
+  close:'<path d="M6 6l12 12M18 6L6 18"/>'
+};
+const ic = n => `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICON[n]}</svg>`;
+
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const rp = n => "Rp " + Number(n||0).toLocaleString("id-ID");
 const bNama = id => (bidang.find(b => b.id === id) || {}).nama || "-";
+const sNama = id => bNama(id).replace(/^Bidang /, "");
+
+function toast(msg, bad){
+  const t = $("toastBox"); t.textContent = msg; t.className = "show" + (bad ? " bad" : "");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = "", 2800);
+}
 
 // ---------- Auth ----------
-async function login(){
-  $("loginErr").textContent = "";
+async function login(e){
+  e.preventDefault();
+  $("loginErr").textContent = ""; $("loginBtn").disabled = true;
   const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("pass").value });
-  if (error) return $("loginErr").textContent = "Email atau kata sandi salah.";
+  $("loginBtn").disabled = false;
+  if (error) return $("loginErr").textContent = /invalid login/i.test(error.message) ? "Email atau kata sandi tidak cocok." : error.message;
   start();
 }
 async function logout(){ await sb.auth.signOut(); location.reload(); }
@@ -116,25 +266,30 @@ async function logout(){ await sb.auth.signOut(); location.reload(); }
 async function start(){
   const { data:{ session } } = await sb.auth.getSession();
   if (!session) return;
-  const { data:p } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  const { data:p, error:pe } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  if (pe) { await sb.auth.signOut(); $("loginErr").textContent = "Profil tidak dapat dibaca: " + pe.message; return; }
   if (!p || !p.aktif) { await sb.auth.signOut(); $("loginErr").textContent = "Akun belum aktif. Hubungi admin."; return; }
   me = p;
   const { data:b } = await sb.from("bidang").select("*").order("id"); bidang = b || [];
   $("loginView").classList.add("hide"); $("appView").classList.remove("hide");
-  $("who").textContent = `${p.nama || session.user.email} · ${p.role === "admin" ? "Admin" : "Operator " + bNama(p.bidang_id)}`;
-  $("nav").innerHTML = [["dashboard","Dashboard"], ...Object.entries(MODUL).map(([k,m]) => [k,m.judul]), ...(p.role === "admin" ? [["pengguna","Pengguna"]] : [])]
-    .map(([k,l]) => `<button data-k="${k}" onclick="go('${k}')">${l}</button>`).join("");
+  $("meName").textContent = p.nama || session.user.email;
+  $("meRole").textContent = p.role === "admin" ? "Admin" : "Operator " + sNama(p.bidang_id);
+  const keys = ["dashboard", ...Object.keys(MODUL), ...(p.role === "admin" ? ["pengguna"] : [])];
+  $("nav").innerHTML = keys.map(k => `<button data-k="${k}" onclick="go('${k}')">${ic(k)}${esc(PAGES[k][0])}</button>`).join("");
   go("dashboard");
 }
 
+function toggleNav(){ $("side").classList.toggle("open"); $("scrim").classList.toggle("show"); }
+function closeNav(){ $("side").classList.remove("open"); $("scrim").classList.remove("show"); }
+
 function go(k){
-  cur = k;
+  cur = k; closeNav();
   document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  $("pageTitle").textContent = PAGES[k][0]; $("pageSub").textContent = PAGES[k][1];
   k === "dashboard" ? dashboard() : k === "pengguna" ? usersView() : listModul(k);
 }
 
 // ---------- Dashboard ----------
-const sNama = id => bNama(id).replace(/^Bidang /, "");
 function bars(items, fmt, cls){
   const mx = Math.max(1, ...items.map(i => i[1]));
   return items.map(([l,v]) => `<div class="bc"><span class="l" title="${esc(l)}">${esc(l)}</span><div class="t"><i class="${cls||""}" style="width:${v/mx*100}%"></i></div><b>${fmt ? fmt(v) : v}</b></div>`).join("") || "<p>Belum ada data.</p>";
@@ -148,78 +303,102 @@ async function dashboard(){
     sb.from("penegakan").select("tanggal,bidang_id,jumlah_pelanggar").gte("tanggal", yr + "-01-01").lte("tanggal", yr + "-12-31"),
     sb.from("aset").select("bidang_id,jumlah"),
     sb.from("kegiatan_anggaran").select("tahun,bidang_id,pagu,realisasi").order("tahun", {ascending:false})]);
+  if (cur !== "dashboard") return;
   const P = p.data || [], G = g.data || [], A = a.data || [], K = ang.data || [];
   const th = (K[0] && K[0].tahun) || yr, KT = K.filter(r => r.tahun === th);
   const pagu = KT.reduce((s,r) => s + Number(r.pagu), 0), real = KT.reduce((s,r) => s + Number(r.realisasi), 0);
+  const pct = pagu ? Math.round(real/pagu*100) : 0;
   const bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
   const perBulan = bln.map((n,i) => [n, G.filter(r => new Date(r.tanggal).getMonth() === i).length]);
   const perBidangP = bidang.map(b => [sNama(b.id), P.filter(r => r.bidang_id === b.id).length]);
   const serap = bidang.map(b => { const x = KT.filter(r => r.bidang_id === b.id), pg = x.reduce((s,r) => s + Number(r.pagu), 0), rl = x.reduce((s,r) => s + Number(r.realisasi), 0); return [sNama(b.id), pg ? Math.round(rl/pg*100) : 0]; });
   const perBidangA = bidang.map(b => [sNama(b.id), A.filter(r => r.bidang_id === b.id).reduce((s,r) => s + Number(r.jumlah), 0)]);
   $("main").innerHTML = `
-    <div class="grid">
-      <div class="stat"><b>${P.length}</b><span>Personel</span></div>
-      <div class="stat"><b>${G.length}</b><span>Kegiatan penegakan ${yr}</span></div>
-      <div class="stat"><b>${G.reduce((s,r) => s + Number(r.jumlah_pelanggar), 0)}</b><span>Pelanggar ditindak ${yr}</span></div>
-      <div class="stat"><b>${A.reduce((s,r) => s + Number(r.jumlah), 0)}</b><span>Unit aset/sarpras</span></div>
-      <div class="stat"><b>${pagu ? Math.round(real/pagu*100) : 0}%</b><span>Serapan anggaran ${th}</span></div>
+    <div class="dash">
+      <div class="panel hero">
+        <div class="ring" style="--p:${Math.min(100,pct)}" role="img" aria-label="Serapan anggaran ${pct} persen"><b>${pct}%</b></div>
+        <div><h3>Serapan anggaran ${th}</h3>
+          <dl><dt>Pagu</dt><dd>${rp(pagu)}</dd><dt>Realisasi</dt><dd>${rp(real)}</dd></dl></div>
+      </div>
+      <div class="tiles">
+        <div class="panel tile"><span>Personel</span><b>${P.length}</b></div>
+        <div class="panel tile"><span>Kegiatan penegakan ${yr}</span><b>${G.length}</b></div>
+        <div class="panel tile"><span>Pelanggar ditindak ${yr}</span><b>${G.reduce((s,r) => s + Number(r.jumlah_pelanggar), 0)}</b></div>
+        <div class="panel tile"><span>Unit aset/sarpras</span><b>${A.reduce((s,r) => s + Number(r.jumlah), 0)}</b></div>
+      </div>
     </div>
-    <div class="two" style="margin-top:16px">
-      <div class="card"><b>Kegiatan penegakan per bulan ${yr}</b>${bars(perBulan)}</div>
-      <div class="card"><b>Serapan anggaran ${th} per bidang</b>${bars(serap, v => v + "%", "a")}<p style="font-size:12px;color:var(--mut)">Pagu ${rp(pagu)} · Realisasi ${rp(real)}</p></div>
-      <div class="card"><b>Personel per bidang</b>${bars(perBidangP)}</div>
-      <div class="card"><b>Aset/sarpras per bidang (unit)</b>${bars(perBidangA, null, "a")}</div>
+    <div class="charts">
+      <div class="panel"><h3>Kegiatan penegakan per bulan ${yr}</h3>${bars(perBulan)}</div>
+      <div class="panel"><h3>Serapan anggaran ${th} per bidang</h3>${bars(serap, v => v + "%", "a")}</div>
+      <div class="panel"><h3>Personel per bidang</h3>${bars(perBidangP)}</div>
+      <div class="panel"><h3>Aset/sarpras per bidang (unit)</h3>${bars(perBidangA, null, "a")}</div>
     </div>`;
 }
 
 // ---------- CRUD generik ----------
 async function listModul(k){
   const m = MODUL[k];
-  $("main").innerHTML = `<div class="card">
-    <div class="bar">
-      <input id="q" placeholder="Cari…" oninput="render()">
-      <select id="fb" onchange="render()"><option value="">Semua bidang</option>${bidang.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("")}</select>
-      <button class="acc" onclick="bukaForm()">+ Tambah</button>
-      <button class="sec" onclick="exportCsv()">Unduh CSV</button>
-      <button class="sec" onclick="cetakForm()">Cetak PDF</button>
-    </div><div class="tw" id="tbl">Memuat…</div></div>`;
+  $("main").innerHTML = `<div class="panel">
+    <div class="tools">
+      <label class="search">${ic("search")}<input id="q" placeholder="Cari di semua kolom" aria-label="Cari" oninput="render()"></label>
+      <select id="fb" aria-label="Filter bidang" onchange="render()"><option value="">Semua bidang</option>${bidang.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("")}</select>
+      <span class="grow"></span>
+      <button class="btn" onclick="exportCsv()">${ic("download")}Unduh CSV</button>
+      <button class="btn" onclick="cetakForm()">${ic("printer")}Cetak PDF</button>
+      <button class="btn primary" onclick="bukaForm()">${ic("plus")}Tambah data</button>
+    </div>
+    <div class="tw" id="tbl">Memuat…</div>
+    <div class="foot" id="cnt"></div></div>`;
   const { data, error } = await sb.from(k).select("*").order(m.order, { ascending: !m.desc });
+  if (cur !== k) return;
   if (error) return $("tbl").textContent = "Gagal memuat: " + error.message;
   rows = data; render();
 }
+
+function canEdit(r){ return me.role === "admin" || r.bidang_id === me.bidang_id; }
 
 function filtered(){
   const q = ($("q").value || "").toLowerCase(), fb = $("fb").value;
   return rows.filter(r => (!fb || r.bidang_id == fb) && (!q || JSON.stringify(Object.values(r)).toLowerCase().includes(q)));
 }
 const cell = (c, r) => c.t === "number" && /Rp/.test(c.l) ? rp(r[c.k]) : esc(r[c.k]);
-
-function canEdit(r){ return me.role === "admin" || r.bidang_id === me.bidang_id; }
+const BADGE = { "Aktif":"ok", "Baik":"ok", "Cuti":"warn", "Mutasi":"warn", "Rusak Ringan":"warn", "Rusak Berat":"bad" };
+function cellHtml(c, r){
+  if ((c.k === "status" || c.k === "kondisi") && r[c.k]) return `<span class="badge ${BADGE[r[c.k]] || ""}">${esc(r[c.k])}</span>`;
+  return cell(c, r);
+}
 
 function render(){
   const m = MODUL[cur], list = filtered();
-  $("tbl").innerHTML = `<table><thead><tr>${m.kolom.map(c => `<th>${c.l}</th>`).join("")}<th>Bidang</th><th></th></tr></thead><tbody>` +
-    (list.map(r => `<tr>${m.kolom.map(c => `<td class="${c.t==="number"?"n":""}">${cell(c,r)}</td>`).join("")}
-      <td><span class="badge">${esc(bNama(r.bidang_id))}</span></td>
-      <td>${canEdit(r) ? `<button class="sec" onclick="bukaForm(${r.id})">Ubah</button> <button class="dng" onclick="hapus(${r.id})">Hapus</button>` : ""}</td></tr>`).join("")
-      || `<tr><td colspan="${m.kolom.length+2}">Belum ada data.</td></tr>`) + `</tbody></table>`;
+  $("cnt").textContent = `${list.length} dari ${rows.length} data`;
+  if (!list.length) {
+    $("tbl").innerHTML = rows.length
+      ? `<div class="empty"><b>Tidak ada data yang cocok</b>Ubah kata pencarian atau pilihan bidang.</div>`
+      : `<div class="empty"><b>Belum ada data ${esc(m.judul.toLowerCase())}</b>Klik Tambah data untuk mengisi yang pertama.</div>`;
+    return;
+  }
+  $("tbl").innerHTML = `<table><thead><tr>${m.kolom.map(c => `<th class="${c.t==="number"?"n":""}">${c.l}</th>`).join("")}<th>Bidang</th><th></th></tr></thead><tbody>` +
+    list.map(r => `<tr>${m.kolom.map(c => `<td class="${c.t==="number"?"n":""}">${cellHtml(c,r)}</td>`).join("")}
+      <td><span class="chip">${esc(sNama(r.bidang_id))}</span></td>
+      <td>${canEdit(r) ? `<div class="acts"><button class="ib" title="Ubah" aria-label="Ubah" onclick="bukaForm(${r.id})">${ic("edit")}</button><button class="ib del" title="Hapus" aria-label="Hapus" onclick="hapus(${r.id})">${ic("trash")}</button></div>` : ""}</td></tr>`).join("") +
+    `</tbody></table>`;
 }
 
 function bukaForm(id){
   const m = MODUL[cur], r = id ? rows.find(x => x.id === id) : {};
   const bs = me.role === "admin" ? bidang : bidang.filter(b => b.id === me.bidang_id);
-  if (!bs.length) return alert("Akun Anda belum ditetapkan ke bidang. Hubungi admin.");
-  $("modalBox").innerHTML = `<h3 style="margin-top:0">${id ? "Ubah" : "Tambah"} ${m.judul}</h3>
-    <form onsubmit="simpan(event,${id || 0})">` +
+  if (!bs.length) return toast("Akun Anda belum ditetapkan ke bidang. Hubungi admin.", true);
+  $("modalBox").innerHTML = `<div class="bh"><h3>${id ? "Ubah" : "Tambah"} data ${esc(m.judul.toLowerCase())}</h3><button class="ib" type="button" aria-label="Tutup" onclick="tutup()">${ic("close")}</button></div>
+    <form onsubmit="simpan(event,${id || 0})"><div class="fg">` +
     m.kolom.map(c => {
       const v = r[c.k] ?? c.def ?? "";
-      const inp = c.opt ? `<select name="${c.k}"><option value=""></option>${c.opt.map(o => `<option ${o==v?"selected":""}>${o}</option>`).join("")}</select>`
-        : c.t === "area" ? `<textarea name="${c.k}" rows="3">${esc(v)}</textarea>`
-        : `<input name="${c.k}" type="${c.t || "text"}" ${c.t==="number"?'step="any"':""} value="${esc(v)}" ${c.req?"required":""}>`;
-      return `<label>${c.l}${c.req?" *":""}</label>${inp}`;
+      const inp = c.opt ? `<select id="f_${c.k}" name="${c.k}"><option value=""></option>${c.opt.map(o => `<option ${o==v?"selected":""}>${o}</option>`).join("")}</select>`
+        : c.t === "area" ? `<textarea id="f_${c.k}" name="${c.k}" rows="3">${esc(v)}</textarea>`
+        : `<input id="f_${c.k}" name="${c.k}" type="${c.t || "text"}" ${c.t==="number"?'step="any"':""} value="${esc(v)}" ${c.req?"required":""}>`;
+      return `<div class="${c.t==="area"?"wide":""}"><label class="l" for="f_${c.k}">${c.l}${c.req?" *":""}</label>${inp}</div>`;
     }).join("") +
-    `<label>Bidang *</label><select name="bidang_id" required>${bs.map(b => `<option value="${b.id}" ${b.id==r.bidang_id?"selected":""}>${esc(b.nama)}</option>`).join("")}</select>
-    <div class="row"><button type="button" class="sec" onclick="tutup()">Batal</button><button>Simpan</button></div></form>`;
+    `<div class="wide"><label class="l" for="f_bidang">Bidang *</label><select id="f_bidang" name="bidang_id" required>${bs.map(b => `<option value="${b.id}" ${b.id==r.bidang_id?"selected":""}>${esc(b.nama)}</option>`).join("")}</select></div></div>
+    <div class="bf"><button type="button" class="btn" onclick="tutup()">Batal</button><button class="btn primary" id="saveBtn">Simpan</button></div></form>`;
   $("modal").classList.add("show");
 }
 function tutup(){ $("modal").classList.remove("show"); }
@@ -229,16 +408,18 @@ async function simpan(e, id){
   const m = MODUL[cur], f = new FormData(e.target), obj = {};
   m.kolom.forEach(c => { const v = f.get(c.k); obj[c.k] = v === "" ? null : (c.t === "number" ? Number(v) : v); });
   obj.bidang_id = Number(f.get("bidang_id"));
+  $("saveBtn").disabled = true;
   const { error } = id ? await sb.from(cur).update(obj).eq("id", id) : await sb.from(cur).insert(obj);
-  if (error) return alert("Gagal menyimpan: " + error.message);
-  tutup(); listModul(cur);
+  $("saveBtn").disabled = false;
+  if (error) return toast("Gagal menyimpan: " + error.message, true);
+  tutup(); toast("Data tersimpan"); listModul(cur);
 }
 
 async function hapus(id){
-  if (!confirm("Hapus data ini?")) return;
+  if (!confirm("Hapus data ini? Tindakan ini tidak bisa dibatalkan.")) return;
   const { error } = await sb.from(cur).delete().eq("id", id);
-  if (error) return alert("Gagal menghapus: " + error.message);
-  listModul(cur);
+  if (error) return toast("Gagal menghapus: " + error.message, true);
+  toast("Data dihapus"); listModul(cur);
 }
 
 function exportCsv(){
@@ -255,25 +436,26 @@ async function usersView(){
   if (me.role !== "admin") return;
   $("main").innerHTML = "<p>Memuat…</p>";
   const { data, error } = await sb.from("profiles").select("*").order("nama");
+  if (cur !== "pengguna") return;
   if (error) return $("main").textContent = "Gagal memuat: " + error.message;
-  $("main").innerHTML = `<div class="card"><p style="margin-top:0;color:var(--mut);font-size:13px">Akun baru dibuat di Supabase (Authentication &gt; Users), lalu atur peran dan bidangnya di sini.</p>
+  $("main").innerHTML = `<div class="panel"><div class="tools"><span style="color:var(--mut)">Akun baru dibuat di Supabase (Authentication, Users). Peran dan bidangnya diatur di sini.</span></div>
     <div class="tw"><table><thead><tr><th>Nama</th><th>Peran</th><th>Bidang</th><th>Aktif</th><th></th></tr></thead><tbody>` +
     data.map(u => `<tr data-id="${u.id}">
-      <td><input class="un" value="${esc(u.nama)}"></td>
-      <td><select class="ur"><option value="operator" ${u.role==="operator"?"selected":""}>Operator</option><option value="admin" ${u.role==="admin"?"selected":""}>Admin</option></select></td>
-      <td><select class="ub"><option value="">-</option>${bidang.map(b => `<option value="${b.id}" ${b.id===u.bidang_id?"selected":""}>${esc(sNama(b.id))}</option>`).join("")}</select></td>
-      <td><input type="checkbox" class="ua" ${u.aktif?"checked":""} style="width:auto"></td>
-      <td><button onclick="simpanUser(this)">Simpan</button></td></tr>`).join("") + `</tbody></table></div></div>`;
+      <td><input class="un" style="min-width:180px" aria-label="Nama" value="${esc(u.nama)}"></td>
+      <td><select class="ur" aria-label="Peran"><option value="operator" ${u.role==="operator"?"selected":""}>Operator</option><option value="admin" ${u.role==="admin"?"selected":""}>Admin</option></select></td>
+      <td><select class="ub" aria-label="Bidang"><option value="">-</option>${bidang.map(b => `<option value="${b.id}" ${b.id===u.bidang_id?"selected":""}>${esc(sNama(b.id))}</option>`).join("")}</select></td>
+      <td><input type="checkbox" class="ua" aria-label="Aktif" ${u.aktif?"checked":""}></td>
+      <td><button class="btn dark" onclick="simpanUser(this)">Simpan</button></td></tr>`).join("") + `</tbody></table></div></div>`;
 }
 async function simpanUser(btn){
   const tr = btn.closest("tr"), id = tr.dataset.id;
   const obj = { nama: tr.querySelector(".un").value.trim(), role: tr.querySelector(".ur").value,
     bidang_id: tr.querySelector(".ub").value ? Number(tr.querySelector(".ub").value) : null, aktif: tr.querySelector(".ua").checked };
-  if (id === me.id && (obj.role !== "admin" || !obj.aktif) && !confirm("Anda akan menurunkan/menonaktifkan akun Anda sendiri. Lanjutkan?")) return;
+  if (id === me.id && (obj.role !== "admin" || !obj.aktif) && !confirm("Anda akan menurunkan atau menonaktifkan akun Anda sendiri. Lanjutkan?")) return;
   const { error } = await sb.from("profiles").update(obj).eq("id", id);
-  if (error) return alert("Gagal menyimpan: " + error.message);
+  if (error) return toast("Gagal menyimpan: " + error.message, true);
   if (id === me.id) me = { ...me, ...obj };
-  btn.textContent = "Tersimpan ✓"; setTimeout(() => btn.textContent = "Simpan", 1500);
+  toast("Pengguna diperbarui");
 }
 
 // ---------- Cetak PDF dengan kop ----------
@@ -282,12 +464,12 @@ const KOP_DEF = { k1:"PEMERINTAH KOTA SAMARINDA", k2:"SATUAN POLISI PAMONG PRAJA
 function kopLoad(){ try { return { ...KOP_DEF, ...JSON.parse(localStorage.getItem("kopSatpol") || "{}") }; } catch(e){ return { ...KOP_DEF }; } }
 
 function cetakForm(){
-  const k = kopLoad(), m = MODUL[cur], f = (n,l,v) => `<label>${l}</label><input name="${n}" value="${esc(v)}">`;
-  $("modalBox").innerHTML = `<h3 style="margin-top:0">Cetak ${m.judul}</h3>
-    <p style="font-size:13px;color:var(--mut)">Mencetak ${filtered().length} baris sesuai pencarian dan filter saat ini. Di dialog cetak pilih "Simpan sebagai PDF".</p>
-    <form onsubmit="cetak(event)">${f("judul","Judul laporan","Laporan Data " + m.judul)}${f("k1","Kop baris 1",k.k1)}${f("k2","Kop baris 2",k.k2)}${f("k3","Kop alamat",k.k3)}
-    ${f("tempat","Tempat",k.tempat)}${f("jab","Jabatan penanda tangan",k.jab)}${f("nama","Nama penanda tangan",k.nama)}${f("nip","NIP",k.nip)}
-    <div class="row"><button type="button" class="sec" onclick="tutup()">Batal</button><button>Cetak</button></div></form>`;
+  const k = kopLoad(), m = MODUL[cur], f = (n,l,v) => `<div class="wide"><label class="l" for="c_${n}">${l}</label><input id="c_${n}" name="${n}" value="${esc(v)}"></div>`;
+  $("modalBox").innerHTML = `<div class="bh"><h3>Cetak ${esc(m.judul.toLowerCase())}</h3><button class="ib" type="button" aria-label="Tutup" onclick="tutup()">${ic("close")}</button></div>
+    <p style="color:var(--mut);margin-top:0">Mencetak ${filtered().length} baris sesuai pencarian dan filter saat ini. Di dialog cetak pilih "Simpan sebagai PDF".</p>
+    <form onsubmit="cetak(event)"><div class="fg">${f("judul","Judul laporan","Laporan Data " + m.judul)}${f("k1","Kop baris 1",k.k1)}${f("k2","Kop baris 2",k.k2)}${f("k3","Kop alamat",k.k3)}
+    ${f("tempat","Tempat",k.tempat)}${f("jab","Jabatan penanda tangan",k.jab)}${f("nama","Nama penanda tangan",k.nama)}${f("nip","NIP",k.nip)}</div>
+    <div class="bf"><button type="button" class="btn" onclick="tutup()">Batal</button><button class="btn primary">${ic("printer")}Cetak</button></div></form>`;
   $("modal").classList.add("show");
 }
 
@@ -307,6 +489,7 @@ function cetak(e){
 }
 
 $("modal").addEventListener("click", e => { if (e.target.id === "modal") tutup(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") tutup(); });
 start();
 </script>
 </body>
