@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Satu Data - Satpol PP Kota Samarinda</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--pri:#1e3a5f;--acc:#c8962e;--bg:#f4f6f9;--bd:#dde3ea;--tx:#1d2733;--mut:#6b7785;--dng:#b3261e}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+header{background:var(--pri);color:#fff;padding:12px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+header h1{font-size:17px;margin:0;flex:1}header small{opacity:.8;display:block;font-weight:400}
+button,.btn{background:var(--pri);color:#fff;border:0;border-radius:8px;padding:8px 14px;font-size:14px;cursor:pointer}
+button.sec{background:#fff;color:var(--pri);border:1px solid var(--bd)}button.dng{background:var(--dng)}button.acc{background:var(--acc)}
+nav{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;background:#fff;border-bottom:1px solid var(--bd)}
+nav button{background:#fff;color:var(--tx);border:1px solid var(--bd);white-space:nowrap}nav button.on{background:var(--pri);color:#fff}
+main{padding:16px;max-width:1200px;margin:auto}
+.card{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:16px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}
+.stat{background:#fff;border:1px solid var(--bd);border-radius:12px;padding:14px}.stat b{font-size:26px;display:block;color:var(--pri)}.stat span{color:var(--mut);font-size:13px}
+input,select,textarea{width:100%;padding:9px;border:1px solid var(--bd);border-radius:8px;font:inherit;background:#fff}
+label{font-size:13px;color:var(--mut);display:block;margin:10px 0 4px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.bar input,.bar select{width:auto;flex:1;min-width:140px}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:14px}th,td{padding:8px 10px;border-bottom:1px solid var(--bd);text-align:left;white-space:nowrap}
+th{background:#eef2f7;position:sticky;top:0}td.n{text-align:right}
+.modal{position:fixed;inset:0;background:#0007;display:none;align-items:flex-start;justify-content:center;overflow:auto;padding:20px;z-index:10}
+.modal.show{display:flex}.modal .box{background:#fff;border-radius:12px;padding:18px;width:100%;max-width:560px}
+.login{max-width:360px;margin:12vh auto}.err{color:var(--dng);font-size:13px;min-height:18px}
+.hide{display:none!important}.row{display:flex;gap:8px;justify-content:flex-end;margin-top:14px}
+.badge{background:#eef2f7;border-radius:6px;padding:2px 8px;font-size:12px}
+.bc{display:flex;align-items:center;gap:8px;margin:6px 0;font-size:13px}.bc .l{width:150px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bc .t{flex:1}.bc i{display:block;height:16px;background:var(--pri);border-radius:4px;min-width:2px}.bc i.a{background:var(--acc)}.bc b{font-size:12px;min-width:70px;text-align:right}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:16px}
+#printArea{display:none}
+#printArea{color:#000;font-family:"Times New Roman",serif}
+#printArea .kop{text-align:center;border-bottom:3px double #000;padding-bottom:8px;margin-bottom:14px;line-height:1.3}
+#printArea .kop b{font-size:18px;display:block}#printArea .kop small{font-size:12px}
+#printArea h3{text-align:center;margin:8px 0 12px;font-size:15px;text-transform:uppercase}
+#printArea table{font-size:11px}#printArea th,#printArea td{border:1px solid #000;white-space:normal;position:static;padding:4px 6px;background:none}
+#printArea .ttd{margin:28px 0 0 auto;width:260px;text-align:center;font-size:13px;page-break-inside:avoid}
+@media print{body>*:not(#printArea){display:none!important}#printArea{display:block!important}@page{size:A4 landscape;margin:14mm}}
+</style>
+</head>
+<body>
+
+<!-- ISI DUA NILAI INI dari Supabase > Project Settings > API (gunakan publishable/anon key, BUKAN service_role) -->
+<script>
+const SUPABASE_URL = "https://ozxtveilrvhvekjsgalz.supabase.co";
+const SUPABASE_KEY = "sb_publishable_Sg8F7CGuSqr_LWARJL3g2w_4GFVahbG";
+</script>
+
+<div id="loginView" class="login card">
+  <h2 style="margin-top:0">Satu Data<br><small style="font-weight:400;color:var(--mut)">Satpol PP Kota Samarinda</small></h2>
+  <label>Email</label><input id="email" type="email" autocomplete="username">
+  <label>Kata sandi</label><input id="pass" type="password" autocomplete="current-password">
+  <p class="err" id="loginErr"></p>
+  <button style="width:100%" onclick="login()">Masuk</button>
+</div>
+
+<div id="appView" class="hide">
+  <header>
+    <h1>Satu Data Satpol PP Kota Samarinda<small id="who"></small></h1>
+    <button class="sec" onclick="logout()">Keluar</button>
+  </header>
+  <nav id="nav"></nav>
+  <main id="main"></main>
+</div>
+
+<div class="modal" id="modal"><div class="box" id="modalBox"></div></div>
+<div id="printArea"></div>
+
+<script>
+const sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let me = null, bidang = [], cur = "dashboard", rows = [];
+
+// ---------- Konfigurasi modul (tabel & kolom) ----------
+const MODUL = {
+  personel: { judul:"Personel", kolom:[
+    {k:"nip",l:"NIP"},{k:"nama",l:"Nama",req:1},
+    {k:"jenis_kepegawaian",l:"Jenis",opt:["PNS","PPPK","Non-ASN"]},
+    {k:"pangkat_golongan",l:"Pangkat/Gol"},{k:"jabatan",l:"Jabatan"},
+    {k:"jenis_kelamin",l:"JK",opt:["L","P"]},{k:"tanggal_lahir",l:"Tgl Lahir",t:"date"},
+    {k:"pendidikan",l:"Pendidikan"},{k:"no_hp",l:"No HP"},
+    {k:"status",l:"Status",opt:["Aktif","Pensiun","Mutasi","Cuti"],def:"Aktif"}], order:"nama" },
+  penegakan: { judul:"Penegakan", kolom:[
+    {k:"tanggal",l:"Tanggal",t:"date",req:1},
+    {k:"jenis_kegiatan",l:"Jenis Kegiatan",req:1,opt:["Penertiban","Operasi Yustisi","Patroli","Penindakan","Pembinaan","Pengamanan"]},
+    {k:"dasar_hukum",l:"Dasar Hukum (Perda/Perkada)"},{k:"lokasi",l:"Lokasi"},{k:"kecamatan",l:"Kecamatan"},
+    {k:"uraian",l:"Uraian",t:"area"},{k:"tindakan",l:"Tindakan"},
+    {k:"jumlah_pelanggar",l:"Jml Pelanggar",t:"number",def:0}], order:"tanggal", desc:1 },
+  aset: { judul:"Aset/Sarpras", kolom:[
+    {k:"kode_barang",l:"Kode Barang"},{k:"nama",l:"Nama Aset",req:1},{k:"kategori",l:"Kategori"},
+    {k:"jumlah",l:"Jumlah",t:"number",def:1},{k:"kondisi",l:"Kondisi",opt:["Baik","Rusak Ringan","Rusak Berat"]},
+    {k:"tahun_perolehan",l:"Tahun",t:"number"},{k:"nilai",l:"Nilai (Rp)",t:"number"},{k:"keterangan",l:"Keterangan"}], order:"nama" },
+  kegiatan_anggaran: { judul:"Kegiatan & Anggaran", kolom:[
+    {k:"tahun",l:"Tahun",t:"number",req:1,def:new Date().getFullYear()},{k:"program",l:"Program",req:1},
+    {k:"kegiatan",l:"Kegiatan"},{k:"subkegiatan",l:"Subkegiatan"},
+    {k:"pagu",l:"Pagu (Rp)",t:"number",def:0},{k:"realisasi",l:"Realisasi (Rp)",t:"number",def:0},
+    {k:"keterangan",l:"Keterangan"}], order:"tahun", desc:1 }
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rp = n => "Rp " + Number(n||0).toLocaleString("id-ID");
+const bNama = id => (bidang.find(b => b.id === id) || {}).nama || "-";
+
+// ---------- Auth ----------
+async function login(){
+  $("loginErr").textContent = "";
+  const { error } = await sb.auth.signInWithPassword({ email:$("email").value.trim(), password:$("pass").value });
+  if (error) return $("loginErr").textContent = "Email atau kata sandi salah.";
+  start();
+}
+async function logout(){ await sb.auth.signOut(); location.reload(); }
+
+async function start(){
+  const { data:{ session } } = await sb.auth.getSession();
+  if (!session) return;
+  const { data:p } = await sb.from("profiles").select("*").eq("id", session.user.id).single();
+  if (!p || !p.aktif) { await sb.auth.signOut(); $("loginErr").textContent = "Akun belum aktif. Hubungi admin."; return; }
+  me = p;
+  const { data:b } = await sb.from("bidang").select("*").order("id"); bidang = b || [];
+  $("loginView").classList.add("hide"); $("appView").classList.remove("hide");
+  $("who").textContent = `${p.nama || session.user.email} · ${p.role === "admin" ? "Admin" : "Operator " + bNama(p.bidang_id)}`;
+  $("nav").innerHTML = [["dashboard","Dashboard"], ...Object.entries(MODUL).map(([k,m]) => [k,m.judul]), ...(p.role === "admin" ? [["pengguna","Pengguna"]] : [])]
+    .map(([k,l]) => `<button data-k="${k}" onclick="go('${k}')">${l}</button>`).join("");
+  go("dashboard");
+}
+
+function go(k){
+  cur = k;
+  document.querySelectorAll("#nav button").forEach(b => b.classList.toggle("on", b.dataset.k === k));
+  k === "dashboard" ? dashboard() : k === "pengguna" ? usersView() : listModul(k);
+}
+
+// ---------- Dashboard ----------
+const sNama = id => bNama(id).replace(/^Bidang /, "");
+function bars(items, fmt, cls){
+  const mx = Math.max(1, ...items.map(i => i[1]));
+  return items.map(([l,v]) => `<div class="bc"><span class="l" title="${esc(l)}">${esc(l)}</span><div class="t"><i class="${cls||""}" style="width:${v/mx*100}%"></i></div><b>${fmt ? fmt(v) : v}</b></div>`).join("") || "<p>Belum ada data.</p>";
+}
+
+async function dashboard(){
+  $("main").innerHTML = "<p>Memuat…</p>";
+  const yr = new Date().getFullYear();
+  const [p, g, a, ang] = await Promise.all([
+    sb.from("personel").select("bidang_id,status"),
+    sb.from("penegakan").select("tanggal,bidang_id,jumlah_pelanggar").gte("tanggal", yr + "-01-01").lte("tanggal", yr + "-12-31"),
+    sb.from("aset").select("bidang_id,jumlah"),
+    sb.from("kegiatan_anggaran").select("tahun,bidang_id,pagu,realisasi").order("tahun", {ascending:false})]);
+  const P = p.data || [], G = g.data || [], A = a.data || [], K = ang.data || [];
+  const th = (K[0] && K[0].tahun) || yr, KT = K.filter(r => r.tahun === th);
+  const pagu = KT.reduce((s,r) => s + Number(r.pagu), 0), real = KT.reduce((s,r) => s + Number(r.realisasi), 0);
+  const bln = ["Jan","Feb","Mar","Apr","Mei","Jun","Jul","Agu","Sep","Okt","Nov","Des"];
+  const perBulan = bln.map((n,i) => [n, G.filter(r => new Date(r.tanggal).getMonth() === i).length]);
+  const perBidangP = bidang.map(b => [sNama(b.id), P.filter(r => r.bidang_id === b.id).length]);
+  const serap = bidang.map(b => { const x = KT.filter(r => r.bidang_id === b.id), pg = x.reduce((s,r) => s + Number(r.pagu), 0), rl = x.reduce((s,r) => s + Number(r.realisasi), 0); return [sNama(b.id), pg ? Math.round(rl/pg*100) : 0]; });
+  const perBidangA = bidang.map(b => [sNama(b.id), A.filter(r => r.bidang_id === b.id).reduce((s,r) => s + Number(r.jumlah), 0)]);
+  $("main").innerHTML = `
+    <div class="grid">
+      <div class="stat"><b>${P.length}</b><span>Personel</span></div>
+      <div class="stat"><b>${G.length}</b><span>Kegiatan penegakan ${yr}</span></div>
+      <div class="stat"><b>${G.reduce((s,r) => s + Number(r.jumlah_pelanggar), 0)}</b><span>Pelanggar ditindak ${yr}</span></div>
+      <div class="stat"><b>${A.reduce((s,r) => s + Number(r.jumlah), 0)}</b><span>Unit aset/sarpras</span></div>
+      <div class="stat"><b>${pagu ? Math.round(real/pagu*100) : 0}%</b><span>Serapan anggaran ${th}</span></div>
+    </div>
+    <div class="two" style="margin-top:16px">
+      <div class="card"><b>Kegiatan penegakan per bulan ${yr}</b>${bars(perBulan)}</div>
+      <div class="card"><b>Serapan anggaran ${th} per bidang</b>${bars(serap, v => v + "%", "a")}<p style="font-size:12px;color:var(--mut)">Pagu ${rp(pagu)} · Realisasi ${rp(real)}</p></div>
+      <div class="card"><b>Personel per bidang</b>${bars(perBidangP)}</div>
+      <div class="card"><b>Aset/sarpras per bidang (unit)</b>${bars(perBidangA, null, "a")}</div>
+    </div>`;
+}
+
+// ---------- CRUD generik ----------
+async function listModul(k){
+  const m = MODUL[k];
+  $("main").innerHTML = `<div class="card">
+    <div class="bar">
+      <input id="q" placeholder="Cari…" oninput="render()">
+      <select id="fb" onchange="render()"><option value="">Semua bidang</option>${bidang.map(b => `<option value="${b.id}">${esc(b.nama)}</option>`).join("")}</select>
+      <button class="acc" onclick="bukaForm()">+ Tambah</button>
+      <button class="sec" onclick="exportCsv()">Unduh CSV</button>
+      <button class="sec" onclick="cetakForm()">Cetak PDF</button>
+    </div><div class="tw" id="tbl">Memuat…</div></div>`;
+  const { data, error } = await sb.from(k).select("*").order(m.order, { ascending: !m.desc });
+  if (error) return $("tbl").textContent = "Gagal memuat: " + error.message;
+  rows = data; render();
+}
+
+function filtered(){
+  const q = ($("q").value || "").toLowerCase(), fb = $("fb").value;
+  return rows.filter(r => (!fb || r.bidang_id == fb) && (!q || JSON.stringify(Object.values(r)).toLowerCase().includes(q)));
+}
+const cell = (c, r) => c.t === "number" && /Rp/.test(c.l) ? rp(r[c.k]) : esc(r[c.k]);
+
+function canEdit(r){ return me.role === "admin" || r.bidang_id === me.bidang_id; }
+
+function render(){
+  const m = MODUL[cur], list = filtered();
+  $("tbl").innerHTML = `<table><thead><tr>${m.kolom.map(c => `<th>${c.l}</th>`).join("")}<th>Bidang</th><th></th></tr></thead><tbody>` +
+    (list.map(r => `<tr>${m.kolom.map(c => `<td class="${c.t==="number"?"n":""}">${cell(c,r)}</td>`).join("")}
+      <td><span class="badge">${esc(bNama(r.bidang_id))}</span></td>
+      <td>${canEdit(r) ? `<button class="sec" onclick="bukaForm(${r.id})">Ubah</button> <button class="dng" onclick="hapus(${r.id})">Hapus</button>` : ""}</td></tr>`).join("")
+      || `<tr><td colspan="${m.kolom.length+2}">Belum ada data.</td></tr>`) + `</tbody></table>`;
+}
+
+function bukaForm(id){
+  const m = MODUL[cur], r = id ? rows.find(x => x.id === id) : {};
+  const bs = me.role === "admin" ? bidang : bidang.filter(b => b.id === me.bidang_id);
+  if (!bs.length) return alert("Akun Anda belum ditetapkan ke bidang. Hubungi admin.");
+  $("modalBox").innerHTML = `<h3 style="margin-top:0">${id ? "Ubah" : "Tambah"} ${m.judul}</h3>
+    <form onsubmit="simpan(event,${id || 0})">` +
+    m.kolom.map(c => {
+      const v = r[c.k] ?? c.def ?? "";
+      const inp = c.opt ? `<select name="${c.k}"><option value=""></option>${c.opt.map(o => `<option ${o==v?"selected":""}>${o}</option>`).join("")}</select>`
+        : c.t === "area" ? `<textarea name="${c.k}" rows="3">${esc(v)}</textarea>`
+        : `<input name="${c.k}" type="${c.t || "text"}" ${c.t==="number"?'step="any"':""} value="${esc(v)}" ${c.req?"required":""}>`;
+      return `<label>${c.l}${c.req?" *":""}</label>${inp}`;
+    }).join("") +
+    `<label>Bidang *</label><select name="bidang_id" required>${bs.map(b => `<option value="${b.id}" ${b.id==r.bidang_id?"selected":""}>${esc(b.nama)}</option>`).join("")}</select>
+    <div class="row"><button type="button" class="sec" onclick="tutup()">Batal</button><button>Simpan</button></div></form>`;
+  $("modal").classList.add("show");
+}
+function tutup(){ $("modal").classList.remove("show"); }
+
+async function simpan(e, id){
+  e.preventDefault();
+  const m = MODUL[cur], f = new FormData(e.target), obj = {};
+  m.kolom.forEach(c => { const v = f.get(c.k); obj[c.k] = v === "" ? null : (c.t === "number" ? Number(v) : v); });
+  obj.bidang_id = Number(f.get("bidang_id"));
+  const { error } = id ? await sb.from(cur).update(obj).eq("id", id) : await sb.from(cur).insert(obj);
+  if (error) return alert("Gagal menyimpan: " + error.message);
+  tutup(); listModul(cur);
+}
+
+async function hapus(id){
+  if (!confirm("Hapus data ini?")) return;
+  const { error } = await sb.from(cur).delete().eq("id", id);
+  if (error) return alert("Gagal menghapus: " + error.message);
+  listModul(cur);
+}
+
+function exportCsv(){
+  const m = MODUL[cur], cols = [...m.kolom.map(c => c.k), "bidang_id"];
+  const csv = [[...m.kolom.map(c => c.l), "Bidang"].join(",")].concat(rows.map(r =>
+    cols.map(k => '"' + String(k === "bidang_id" ? bNama(r[k]) : (r[k] ?? "")).replace(/"/g,'""') + '"').join(","))).join("\n");
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type:"text/csv" }));
+  a.download = `satudata-${cur}.csv`; a.click();
+}
+
+// ---------- Kelola pengguna (admin) ----------
+async function usersView(){
+  if (me.role !== "admin") return;
+  $("main").innerHTML = "<p>Memuat…</p>";
+  const { data, error } = await sb.from("profiles").select("*").order("nama");
+  if (error) return $("main").textContent = "Gagal memuat: " + error.message;
+  $("main").innerHTML = `<div class="card"><p style="margin-top:0;color:var(--mut);font-size:13px">Akun baru dibuat di Supabase (Authentication &gt; Users), lalu atur peran dan bidangnya di sini.</p>
+    <div class="tw"><table><thead><tr><th>Nama</th><th>Peran</th><th>Bidang</th><th>Aktif</th><th></th></tr></thead><tbody>` +
+    data.map(u => `<tr data-id="${u.id}">
+      <td><input class="un" value="${esc(u.nama)}"></td>
+      <td><select class="ur"><option value="operator" ${u.role==="operator"?"selected":""}>Operator</option><option value="admin" ${u.role==="admin"?"selected":""}>Admin</option></select></td>
+      <td><select class="ub"><option value="">-</option>${bidang.map(b => `<option value="${b.id}" ${b.id===u.bidang_id?"selected":""}>${esc(sNama(b.id))}</option>`).join("")}</select></td>
+      <td><input type="checkbox" class="ua" ${u.aktif?"checked":""} style="width:auto"></td>
+      <td><button onclick="simpanUser(this)">Simpan</button></td></tr>`).join("") + `</tbody></table></div></div>`;
+}
+async function simpanUser(btn){
+  const tr = btn.closest("tr"), id = tr.dataset.id;
+  const obj = { nama: tr.querySelector(".un").value.trim(), role: tr.querySelector(".ur").value,
+    bidang_id: tr.querySelector(".ub").value ? Number(tr.querySelector(".ub").value) : null, aktif: tr.querySelector(".ua").checked };
+  if (id === me.id && (obj.role !== "admin" || !obj.aktif) && !confirm("Anda akan menurunkan/menonaktifkan akun Anda sendiri. Lanjutkan?")) return;
+  const { error } = await sb.from("profiles").update(obj).eq("id", id);
+  if (error) return alert("Gagal menyimpan: " + error.message);
+  if (id === me.id) me = { ...me, ...obj };
+  btn.textContent = "Tersimpan ✓"; setTimeout(() => btn.textContent = "Simpan", 1500);
+}
+
+// ---------- Cetak PDF dengan kop ----------
+const KOP_DEF = { k1:"PEMERINTAH KOTA SAMARINDA", k2:"SATUAN POLISI PAMONG PRAJA", k3:"Alamat lengkap kantor • Telp. ••• • Samarinda",
+  tempat:"Samarinda", jab:"Kepala Satuan Polisi Pamong Praja", nama:"", nip:"" };
+function kopLoad(){ try { return { ...KOP_DEF, ...JSON.parse(localStorage.getItem("kopSatpol") || "{}") }; } catch(e){ return { ...KOP_DEF }; } }
+
+function cetakForm(){
+  const k = kopLoad(), m = MODUL[cur], f = (n,l,v) => `<label>${l}</label><input name="${n}" value="${esc(v)}">`;
+  $("modalBox").innerHTML = `<h3 style="margin-top:0">Cetak ${m.judul}</h3>
+    <p style="font-size:13px;color:var(--mut)">Mencetak ${filtered().length} baris sesuai pencarian dan filter saat ini. Di dialog cetak pilih "Simpan sebagai PDF".</p>
+    <form onsubmit="cetak(event)">${f("judul","Judul laporan","Laporan Data " + m.judul)}${f("k1","Kop baris 1",k.k1)}${f("k2","Kop baris 2",k.k2)}${f("k3","Kop alamat",k.k3)}
+    ${f("tempat","Tempat",k.tempat)}${f("jab","Jabatan penanda tangan",k.jab)}${f("nama","Nama penanda tangan",k.nama)}${f("nip","NIP",k.nip)}
+    <div class="row"><button type="button" class="sec" onclick="tutup()">Batal</button><button>Cetak</button></div></form>`;
+  $("modal").classList.add("show");
+}
+
+function cetak(e){
+  e.preventDefault();
+  const f = Object.fromEntries(new FormData(e.target)), m = MODUL[cur], list = filtered();
+  try { const { judul, ...simpanKop } = f; localStorage.setItem("kopSatpol", JSON.stringify(simpanKop)); } catch(err){}
+  const tgl = new Date().toLocaleDateString("id-ID", { day:"numeric", month:"long", year:"numeric" });
+  $("printArea").innerHTML = `<div class="kop"><b>${esc(f.k1)}</b><b>${esc(f.k2)}</b><small>${esc(f.k3)}</small></div>
+    <h3>${esc(f.judul)}</h3>
+    <table><thead><tr><th>No</th>${m.kolom.map(c => `<th>${c.l}</th>`).join("")}<th>Bidang</th></tr></thead><tbody>` +
+    list.map((r,i) => `<tr><td>${i+1}</td>${m.kolom.map(c => `<td>${cell(c,r)}</td>`).join("")}<td>${esc(bNama(r.bidang_id))}</td></tr>`).join("") +
+    `</tbody></table>
+    <div class="ttd">${esc(f.tempat)}, ${tgl}<br>${esc(f.jab)}<br><br><br><br><u><b>${esc(f.nama) || "..............................."}</b></u><br>${f.nip ? "NIP. " + esc(f.nip) : ""}</div>`;
+  tutup();
+  setTimeout(() => window.print(), 150);
+}
+
+$("modal").addEventListener("click", e => { if (e.target.id === "modal") tutup(); });
+start();
+</script>
+</body>
+</html>
