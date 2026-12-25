@@ -88,9 +88,9 @@ async function tabelRekap(modul, profil, tahun, triwulan) {
     jendela.showModal();
   };
 
-  baris.forEach((b) => {
+  baris.forEach((b, no) => {
     const tr = badan.insertRow();
-    tr.insertCell().textContent = b.nama;
+    tr.insertCell().textContent = `${no + 1}. ${b.nama}`;
     m.kolom.forEach((c) => {
       const sel = tr.insertCell();
       if (c.hitung) return void (sel.className = 'total');

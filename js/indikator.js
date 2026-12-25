@@ -31,7 +31,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
   try {
     const admin = profil.role === 'admin';
     const bolehIsi = admin || profil.bidang_id === bidang;
-    const ind = await cek(db.from('sd_indikator').select('*').eq('bidang_id', bidang).eq('aktif', true).order('id'));
+    const ind = await cek(db.from('sd_indikator').select('*').eq('bidang_id', bidang).eq('aktif', true).order('urutan').order('id'));
     const rujukan = ind.flatMap((i) => [i.pembilang_id, i.pembilang2_id, i.penyebut_id]).filter((x) => x && !ind.some((i) => i.id === x));
     const luar = rujukan.length ? await cek(db.from('sd_indikator').select('*').in('id', rujukan)) : [];
     const semuaInd = Object.fromEntries([...ind, ...luar].map((i) => [i.id, i]));
@@ -90,10 +90,10 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
     };
     let diubah = null;
 
-    ind.forEach((i) => {
+    ind.forEach((i, no) => {
       const baris = badan.insertRow();
       const selNama = baris.insertCell();
-      selNama.textContent = i.nama;
+      selNama.textContent = `${no + 1}. ${i.nama}`;
       if (i.penyebut_id) selNama.append(buat('small', 'Terisi otomatis dari: ' + [i.pembilang_id, i.pembilang2_id, i.penyebut_id]
         .filter(Boolean).map((id) => semuaInd[id]?.nama).join('; ')));
       baris.append(buat('td', i.definisi || '', { className: 'definisi' }));
@@ -131,7 +131,24 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
             muatUlang();
           });
         };
-        sel.append(ubah, hapus);
+        const geser = (teks, arah, mati, ket) => {
+          const b = buat('button', teks, { type: 'button', disabled: mati, title: ket });
+          b.setAttribute('aria-label', `${ket}: ${i.nama}`);
+          b.onclick = () => jalankan(async () => {
+            await cek(db.rpc('sd_geser_indikator', { p_id: i.id, p_arah: arah }));
+            muatUlang();
+          });
+          return b;
+        };
+        const buang = buat('button', 'Hapus', { type: 'button' });
+        buang.onclick = () => {
+          if (buang.textContent === 'Hapus') return void (buang.textContent = 'Yakin? Angka ikut terhapus');
+          jalankan(async () => {
+            await cek(db.rpc('sd_hapus_indikator', { p_id: i.id }));
+            muatUlang();
+          });
+        };
+        sel.append(geser('↑ Naik', -1, no === 0, 'Naikkan'), geser('↓ Turun', 1, no === ind.length - 1, 'Turunkan'), ubah, hapus, buang);
       }
     });
 
