@@ -92,13 +92,16 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
 
     ind.forEach((i) => {
       const baris = badan.insertRow();
-      baris.insertCell().textContent = i.nama;
+      const selNama = baris.insertCell();
+      selNama.textContent = i.nama;
+      if (i.penyebut_id) selNama.append(buat('small', 'Terisi otomatis dari: ' + [i.pembilang_id, i.pembilang2_id, i.penyebut_id]
+        .filter(Boolean).map((id) => semuaInd[id]?.nama).join('; ')));
       baris.append(buat('td', i.definisi || '', { className: 'definisi' }));
       baris.insertCell().textContent = i.satuan;
       const selTotal = buat('td', angka(total(i)), { className: 'total' });
       [1, 2, 3, 4].forEach((tw) => {
         const sel = baris.insertCell();
-        if (i.penyebut_id) return void (sel.textContent = angka(rumus(i, tw)));
+        if (i.penyebut_id) { sel.className = 'otomatis'; sel.textContent = angka(rumus(i, tw)); return; }
         const input = buat('input', undefined, { type: 'number', step: 'any', min: 0, value: data[i.id]?.[tw] ?? '', disabled: !bolehIsi });
         input.setAttribute('aria-label', `${i.nama}, triwulan ${tw}`);
         input.onchange = () => jalankan(async () => {

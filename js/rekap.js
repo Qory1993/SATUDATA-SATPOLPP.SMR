@@ -1,109 +1,135 @@
-const UNIT = ['Sekretariat', 'Bidang PPUD', 'Bidang Trantibum', 'Bidang Linmas', 'Bidang SDA'];
-const KEC = [['Samarinda Kota', 5], ['Samarinda Ilir', 5], ['Samarinda Ulu', 8], ['Samarinda Seberang', 6], ['Samarinda Utara', 8],
-  ['Sungai Kunjang', 7], ['Sungai Pinang', 5], ['Sambutan', 5], ['Palaran', 5], ['Loa Janan Ilir', 5]];
-const k = (kunci, judul, teks) => ({ kunci, judul, teks });
 const jumlah = (d, kunci) => kunci.reduce((s, x) => s + Number(d[x] || 0), 0);
+const isian = (grup, daftar) => daftar.map(([kunci, judul, teks]) => ({ grup, kunci, judul: judul || kunci, teks }));
+const hitung = (grup, judul, fn) => ({ grup, judul, hitung: fn });
+const TW = ['tw1', 'tw2', 'tw3', 'tw4'], KONDISI = ['baik', 'rr', 'rb'];
+const sama = (grup, x) => isian(grup, x.map((n) => [n]));
 const MODUL = {
-  pegawai: { judul: 'Kepegawaian per unit kerja', awal: UNIT, tw: true,
-    kolom: ['PNS', 'PPPK', 'Non-ASN', 'Gol. I', 'Gol. II', 'Gol. III', 'Gol. IV', '< SMA', 'SMA', 'D3', 'S1/D4', 'S2', 'S3', 'Laki-laki', 'Perempuan'].map((x) => k(x, x)),
-    hitung: [['Total pegawai', (d) => jumlah(d, ['PNS', 'PPPK', 'Non-ASN'])]] },
-  sarpras: { judul: 'Sarana dan prasarana', tw: true, tambah: true,
-    awal: ['Gedung Kantor Utama', 'Posko / Pos Penjagaan', 'Gudang Barang Bukti', 'Mobil Patroli Roda 4', 'Truk Dalmas',
-      'Kendaraan Roda 4 Pimpinan / Sekretariat', 'Sepeda Motor Patroli', 'Tameng Dalmas', 'Helm & Body Protector', 'Tongkat T / Pentungan Karet',
-      'Tenda Posko / Peleton', 'Borgol, Megaphone, Senter Lalu Lintas', 'Handy Talky (HT)', 'Radio RIG / Base Station',
-      'Komputer / Laptop & Printer', 'CCTV / Kamera Dokumentasi'],
-    kolom: [k('satuan', 'Satuan', true), k('baik', 'Baik'), k('rr', 'Rusak ringan'), k('rb', 'Rusak berat'), k('ket', 'Kepemilikan / keterangan', true)],
-    hitung: [['Jumlah', (d) => jumlah(d, ['baik', 'rr', 'rb'])], ['Baik (%)', (d) => { const t = jumlah(d, ['baik', 'rr', 'rb']); return t ? jumlah(d, ['baik']) / t * 100 : null; }]] },
-  anggaran: { judul: 'Target dan realisasi anggaran (Rp)', tambah: true,
-    awal: ['Subbag Umum dan Kepegawaian', 'Subbag Program', 'Subbag Keuangan', 'Trantibum: Operasional dan Pengendalian', 'Trantibum: Kerja Sama',
-      'PPUD: Penyelidikan dan Penyidikan', 'PPUD: Pembinaan, Pengawasan, Penyuluhan', 'SDA: Pelatihan Dasar', 'SDA: Teknis Fungsional',
-      'Linmas: Satlinmas', 'Linmas: Bina Potensi Masyarakat'],
-    kolom: [k('target', 'Target / pagu'), k('tw1', 'Realisasi TW I'), k('tw2', 'TW II'), k('tw3', 'TW III'), k('tw4', 'TW IV'), k('ket', 'Keterangan', true)],
-    hitung: [['Realisasi', (d) => jumlah(d, ['tw1', 'tw2', 'tw3', 'tw4'])], ['Sisa', (d) => jumlah(d, ['target']) - jumlah(d, ['tw1', 'tw2', 'tw3', 'tw4'])],
-      ['Persentase (%)', (d) => Number(d.target) ? jumlah(d, ['tw1', 'tw2', 'tw3', 'tw4']) / d.target * 100 : null]] },
-  linmas: { judul: 'Sebaran anggota Satlinmas per kecamatan', tw: true,
-    awal: KEC.map(([n, j]) => `${n} (${j} kelurahan)`), kolom: [k('anggota', 'Jumlah anggota')], hitung: [] },
+  pegawai: { judul: 'Kepegawaian per unit kerja', tw: true, kolom: [
+    ...sama('Status kepegawaian', ['PNS', 'PPPK', 'Non-ASN']), hitung('Status kepegawaian', 'Total', (d) => jumlah(d, ['PNS', 'PPPK', 'Non-ASN'])),
+    ...sama('Golongan ruang (PNS)', ['Gol. I', 'Gol. II', 'Gol. III', 'Gol. IV']),
+    ...sama('Tingkat pendidikan', ['< SMA', 'SMA', 'D3', 'S1/D4', 'S2', 'S3']),
+    ...sama('Jenis kelamin', ['Laki-laki', 'Perempuan'])] },
+  sarpras: { judul: 'Sarana dan prasarana', tw: true, kolom: [
+    ...isian('', [['satuan', 'Satuan', true]]),
+    ...isian('Kondisi barang (unit)', [['baik', 'Baik'], ['rr', 'Rusak ringan'], ['rb', 'Rusak berat']]),
+    hitung('Kondisi barang (unit)', 'Jumlah', (d) => jumlah(d, KONDISI)),
+    hitung('', 'Kondisi baik (%)', (d) => jumlah(d, KONDISI) ? jumlah(d, ['baik']) / jumlah(d, KONDISI) * 100 : null),
+    ...isian('', [['ket', 'Kepemilikan / keterangan', true]])] },
+  anggaran: { judul: 'Target dan realisasi anggaran (Rp)', kolom: [
+    ...isian('', [['target', 'Target / pagu']]),
+    ...isian('Realisasi', [['tw1', 'TW I'], ['tw2', 'TW II'], ['tw3', 'TW III'], ['tw4', 'TW IV']]),
+    hitung('Realisasi', 'Total', (d) => jumlah(d, TW)),
+    hitung('', 'Sisa anggaran', (d) => jumlah(d, ['target']) - jumlah(d, TW)),
+    hitung('', 'Serapan (%)', (d) => Number(d.target) ? jumlah(d, TW) / d.target * 100 : null),
+    ...isian('', [['ket', 'Keterangan', true]])] },
+  linmas: { judul: 'Sebaran anggota Satlinmas per kecamatan', tw: true, kolom: isian('', [['anggota', 'Jumlah anggota']]) },
 };
+
+function kepalaTabel(tabel, kolom, kelola) {
+  const atas = tabel.createTHead().insertRow(), bawah = tabel.tHead.insertRow();
+  const tunggal = (teks) => atas.append(buat('th', teks, { rowSpan: 2 }));
+  tunggal('Uraian');
+  let grup = null;
+  kolom.forEach((c) => {
+    if (!c.grup) { tunggal(c.judul); grup = null; return; }
+    if (grup?.textContent !== c.grup) { grup = buat('th', c.grup, { colSpan: 0 }); grup.colSpan = 1; atas.append(grup); }
+    else grup.colSpan += 1;
+    bawah.append(buat('th', c.judul));
+  });
+  if (kelola) tunggal('Kelola');
+}
 
 async function tabelRekap(modul, profil, tahun, triwulan) {
   const m = MODUL[modul];
   const tw = m.tw ? triwulan : 0;
   const boleh = profil.role === 'admin' || profil.bidang_id === (modul === 'linmas' ? 5 : 1);
-  const semua = await cek(db.from('sd_rekap').select('baris,tahun,triwulan,data').eq('modul', modul));
-  const data = {};
-  semua.filter((r) => r.tahun === tahun && r.triwulan === tw).forEach((r) => { data[r.baris] = r.data; });
-  const daftar = [...new Set([...m.awal, ...semua.map((r) => r.baris)])];
+  const [baris, nilai] = await Promise.all([
+    cek(db.from('sd_baris').select('id,nama').eq('modul', modul).order('id')),
+    cek(db.from('sd_rekap').select('baris,data').eq('modul', modul).eq('tahun', tahun).eq('triwulan', tw))]);
+  const data = Object.fromEntries(nilai.map((r) => [r.baris, r.data]));
   const kotak = buat('div', undefined, { className: 'rekap' });
+  const muatUlang = async () => kotak.replaceWith(await tabelRekap(modul, profil, tahun, triwulan));
   const pesan = buat('p', '', { className: 'pesan', role: 'status' });
   const tabel = buat('table');
-  const kepala = tabel.createTHead().insertRow();
-  ['Uraian', ...m.kolom.map((c) => c.judul), ...m.hitung.map((h) => h[0])].forEach((h) => kepala.append(buat('th', h)));
+  kepalaTabel(tabel, m.kolom, boleh);
   const badan = tabel.createTBody();
   const kaki = tabel.createTFoot().insertRow();
   const segarkan = () => {
     const total = {};
-    daftar.forEach((nama, n) => {
-      const d = data[nama] || {};
-      m.hitung.forEach((h, j) => { badan.rows[n].cells[1 + m.kolom.length + j].textContent = angka(h[1](d)); });
-      m.kolom.filter((c) => !c.teks).forEach((c) => { total[c.kunci] = (total[c.kunci] || 0) + Number(d[c.kunci] || 0); });
+    baris.forEach((b, n) => {
+      const d = data[b.nama] || {};
+      m.kolom.forEach((c, j) => {
+        if (c.hitung) badan.rows[n].cells[j + 1].textContent = angka(c.hitung(d));
+        else if (!c.teks) total[c.kunci] = (total[c.kunci] || 0) + Number(d[c.kunci] || 0);
+      });
     });
     kaki.replaceChildren(buat('th', 'Jumlah total'),
-      ...m.kolom.map((c) => buat('th', c.teks ? '' : angka(total[c.kunci]))),
-      ...m.hitung.map((h) => buat('th', angka(h[1](total)))));
+      ...m.kolom.map((c) => buat('th', c.teks ? '' : angka(c.hitung ? c.hitung(total) : total[c.kunci]))),
+      ...(boleh ? [buat('th', '')] : []));
   };
-  daftar.forEach((nama) => {
-    const baris = badan.insertRow();
-    const judul = baris.insertCell();
-    judul.textContent = nama;
+
+  const jendela = buat('dialog'), form = buat('form');
+  form.innerHTML = '<h3></h3><label>Nama<input name="nama" required></label><p class="pesan galat"></p><button>Simpan</button> <button type="button">Batal</button>';
+  form.lastElementChild.onclick = () => jendela.close();
+  jendela.append(form);
+  const bukaForm = (b) => {
+    form.reset();
+    form.querySelector('h3').textContent = b ? 'Ubah nama baris' : 'Tambah baris';
+    form.querySelector('.galat').textContent = '';
+    if (b) form.elements.nama.value = b.nama;
+    form.onsubmit = async (ev) => {
+      ev.preventDefault();
+      const nama = form.elements.nama.value.trim();
+      const { error } = await (b ? db.from('sd_baris').update({ nama }).eq('id', b.id) : db.from('sd_baris').insert({ modul, nama }));
+      if (error) return void (form.querySelector('.galat').textContent = error.code === '23505' ? 'Nama itu sudah ada.' : 'Gagal: ' + error.message);
+      jendela.close();
+      await muatUlang();
+    };
+    jendela.showModal();
+  };
+
+  baris.forEach((b) => {
+    const tr = badan.insertRow();
+    tr.insertCell().textContent = b.nama;
     m.kolom.forEach((c) => {
-      const input = buat('input', undefined, { type: c.teks ? 'text' : 'number', min: 0, step: 'any', value: data[nama]?.[c.kunci] ?? '', disabled: !boleh });
-      input.setAttribute('aria-label', `${nama}, ${c.judul}`);
+      const sel = tr.insertCell();
+      if (c.hitung) return void (sel.className = 'total');
+      const input = buat('input', undefined, { type: c.teks ? 'text' : 'number', min: 0, step: 'any', value: data[b.nama]?.[c.kunci] ?? '', disabled: !boleh });
+      input.setAttribute('aria-label', `${b.nama}, ${c.grup} ${c.judul}`);
       if (c.teks) input.className = 'teks';
       input.onchange = async () => {
         if (input.validity.badInput || !input.checkValidity()) return void (pesan.textContent = 'Gagal: isi angka 0 atau lebih');
-        const d = (data[nama] ||= {});
+        const d = (data[b.nama] ||= {});
         d[c.kunci] = c.teks ? input.value.trim() : input.value === '' ? null : Number(input.value);
-        const { error } = await db.from('sd_rekap').upsert({ modul, tahun, triwulan: tw, baris: nama, data: d }, { onConflict: 'modul,tahun,triwulan,baris' });
+        const { error } = await db.from('sd_rekap').upsert({ modul, tahun, triwulan: tw, baris: b.nama, data: d }, { onConflict: 'modul,tahun,triwulan,baris' });
         pesan.textContent = error ? 'Gagal: ' + error.message : 'Tersimpan.';
         segarkan();
       };
-      baris.insertCell().append(input);
+      sel.append(input);
     });
-    m.hitung.forEach(() => baris.insertCell());
-    if (boleh && m.tambah && !m.awal.includes(nama)) {
+    if (boleh) {
+      const ubah = buat('button', 'Ubah', { type: 'button' });
+      ubah.onclick = () => bukaForm(b);
       const hapus = buat('button', 'Hapus', { type: 'button' });
       hapus.onclick = async () => {
         if (hapus.textContent === 'Hapus') return void (hapus.textContent = 'Yakin? Semua periode');
-        const { error } = await db.from('sd_rekap').delete().eq('modul', modul).eq('baris', nama);
+        const { error } = await db.from('sd_baris').delete().eq('id', b.id);
         if (error) pesan.textContent = 'Gagal: ' + error.message;
-        else kotak.replaceWith(await tabelRekap(modul, profil, tahun, triwulan));
+        else await muatUlang();
       };
-      judul.append(hapus);
+      tr.insertCell().append(ubah, hapus);
     }
   });
   segarkan();
   const gulir = buat('div', undefined, { className: 'gulir' });
   gulir.append(tabel);
-  kotak.append(buat('h3', m.judul + (m.tw ? '' : ` ${tahun}`)), pesan, gulir);
-  if (boleh && m.tambah) {
-    const tombol = buat('button', 'Tambah baris', { type: 'button', className: 'tambah' });
-    const jendela = buat('dialog');
-    const form = buat('form');
-    form.innerHTML = '<h3>Tambah baris</h3><label>Nama<input name="nama" required></label><p class="pesan galat"></p><button>Simpan</button> <button type="button">Batal</button>';
-    form.lastElementChild.onclick = () => jendela.close();
-    form.onsubmit = async (ev) => {
-      ev.preventDefault();
-      const nama = form.elements.nama.value.trim();
-      const { error } = !nama || daftar.includes(nama) ? { error: { message: 'nama kosong atau sudah ada' } }
-        : await db.from('sd_rekap').insert({ modul, tahun, triwulan: tw, baris: nama });
-      if (error) return void (form.querySelector('.galat').textContent = 'Gagal: ' + error.message);
-      jendela.close();
-      kotak.replaceWith(await tabelRekap(modul, profil, tahun, triwulan));
-    };
-    tombol.onclick = () => { form.reset(); jendela.showModal(); };
-    jendela.append(form);
-    kotak.append(tombol, jendela);
+  kotak.append(buat('h3', `${m.judul}, ${m.tw ? 'TW ' + triwulan + ' ' : 'tahun '}${tahun}`));
+  if (boleh) {
+    const tambah = buat('button', 'Tambah baris', { type: 'button', className: 'tambah' });
+    tambah.onclick = () => bukaForm();
+    kotak.append(tambah);
   }
+  kotak.append(pesan, gulir, jendela);
   return kotak;
 }
 

@@ -46,3 +46,7 @@ textarea{display:block;width:100%;padding:.6rem;font:inherit;border:1px solid va
 .rekap td input{width:6.5rem}
 .rekap td input.teks{width:11rem}
 tfoot th{font-weight:700}
+th{text-align:center;vertical-align:middle;white-space:nowrap}
+td small{display:block;margin-top:.3rem;opacity:.75}
+td.otomatis{background:#d4a72c33}
+td.otomatis:empty::after{content:"otomatis";font-size:.8rem;opacity:.7}
