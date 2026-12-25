@@ -28,6 +28,7 @@ const MODUL = {
 function kepalaTabel(tabel, kolom, kelola) {
   const atas = tabel.createTHead().insertRow(), bawah = tabel.tHead.insertRow();
   const tunggal = (teks) => atas.append(buat('th', teks, { rowSpan: 2 }));
+  tunggal('No');
   tunggal('Uraian');
   let grup = null;
   kolom.forEach((c) => {
@@ -59,11 +60,11 @@ async function tabelRekap(modul, profil, tahun, triwulan) {
     baris.forEach((b, n) => {
       const d = data[b.nama] || {};
       m.kolom.forEach((c, j) => {
-        if (c.hitung) badan.rows[n].cells[j + 1].textContent = angka(c.hitung(d));
+        if (c.hitung) badan.rows[n].cells[j + 2].textContent = angka(c.hitung(d));
         else if (!c.teks) total[c.kunci] = (total[c.kunci] || 0) + Number(d[c.kunci] || 0);
       });
     });
-    kaki.replaceChildren(buat('th', 'Jumlah total'),
+    kaki.replaceChildren(buat('th', ''), buat('th', 'Jumlah total'),
       ...m.kolom.map((c) => buat('th', c.teks ? '' : angka(c.hitung ? c.hitung(total) : total[c.kunci]))),
       ...(boleh ? [buat('th', '')] : []));
   };
@@ -90,7 +91,8 @@ async function tabelRekap(modul, profil, tahun, triwulan) {
 
   baris.forEach((b, no) => {
     const tr = badan.insertRow();
-    tr.insertCell().textContent = `${no + 1}. ${b.nama}`;
+    tr.insertCell().textContent = no + 1;
+    tr.insertCell().textContent = b.nama;
     m.kolom.forEach((c) => {
       const sel = tr.insertCell();
       if (c.hitung) return void (sel.className = 'total');

@@ -32,6 +32,14 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
     const admin = profil.role === 'admin';
     const bolehIsi = admin || profil.bidang_id === bidang;
     const ind = await cek(db.from('sd_indikator').select('*').eq('bidang_id', bidang).eq('aktif', true).order('urutan').order('id'));
+    const utama = (i) => i.satuan === '%' || i.satuan === 'Rasio';
+    const urut = [], nomorInd = {};
+    ind.filter(utama).forEach((p, n) => {
+      urut.push(p); nomorInd[p.id] = `${n + 1}`;
+      ind.filter((c) => !utama(c) && c.induk_id === p.id).forEach((c, m) => { urut.push(c); nomorInd[c.id] = `${n + 1}.${m + 1}`; });
+    });
+    ind.filter((i) => !urut.includes(i)).forEach((i, n) => { urut.push(i); nomorInd[i.id] = `L.${n + 1}`; });
+    ind.splice(0, ind.length, ...urut);
     const rujukan = ind.flatMap((i) => [i.pembilang_id, i.pembilang2_id, i.penyebut_id]).filter((x) => x && !ind.some((i) => i.id === x));
     const luar = rujukan.length ? await cek(db.from('sd_indikator').select('*').in('id', rujukan)) : [];
     const semuaInd = Object.fromEntries([...ind, ...luar].map((i) => [i.id, i]));
@@ -68,7 +76,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
 
     const tabel = buat('table');
     const kepala = tabel.createTHead().insertRow();
-    ['Indikator', 'Definisi operasional', 'Satuan', 'TW I', 'TW II', 'TW III', 'TW IV', 'Total', ...(admin ? ['Kelola'] : [])]
+    ['No', 'Indikator', 'Sub indikator', 'Definisi operasional', 'Satuan', 'TW I', 'TW II', 'TW III', 'TW IV', 'Total', ...(admin ? ['Kelola'] : [])]
       .forEach((h) => kepala.append(buat('th', h)));
     const badan = tabel.createTBody();
     const form = buat('form');
@@ -83,6 +91,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
         form.elements.definisi.value = i.definisi || '';
         form.elements.satuan.value = i.satuan;
         form.elements.cara.value = i.cara_hitung;
+        form.elements.induk.value = i.induk_id ?? '';
       }
       form.querySelector('h3').textContent = i ? 'Ubah indikator' : judulForm;
       form.querySelector('.galat').textContent = '';
@@ -92,8 +101,12 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
 
     ind.forEach((i, no) => {
       const baris = badan.insertRow();
-      const selNama = baris.insertCell();
-      selNama.textContent = `${no + 1}. ${i.nama}`;
+      baris.insertCell().textContent = nomorInd[i.id];
+      const selUtama = baris.insertCell(), selSub = baris.insertCell();
+      const selNama = utama(i) ? selUtama : selSub;
+      selNama.textContent = i.nama;
+      selNama.className = 'nama';
+      if (utama(i)) baris.className = 'utama';
       if (i.penyebut_id) selNama.append(buat('small', 'Terisi otomatis dari: ' + [i.pembilang_id, i.pembilang2_id, i.penyebut_id]
         .filter(Boolean).map((id) => semuaInd[id]?.nama).join('; ')));
       baris.append(buat('td', i.definisi || '', { className: 'definisi' }));
@@ -111,8 +124,8 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
             { onConflict: 'indikator_id,tahun,triwulan' }));
           (data[i.id] ||= {})[tw] = input.value === '' ? null : Number(input.value);
           ind.forEach((x, n) => {
-            badan.rows[n].cells[7].textContent = angka(total(x));
-            if (x.penyebut_id) [1, 2, 3, 4].forEach((t) => { badan.rows[n].cells[t + 2].textContent = angka(rumus(x, t)); });
+            badan.rows[n].cells[9].textContent = angka(total(x));
+            if (x.penyebut_id) [1, 2, 3, 4].forEach((t) => { badan.rows[n].cells[t + 4].textContent = angka(rumus(x, t)); });
           });
           pesan.textContent = 'Tersimpan.';
         });
@@ -131,15 +144,6 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
             muatUlang();
           });
         };
-        const geser = (teks, arah, mati, ket) => {
-          const b = buat('button', teks, { type: 'button', disabled: mati, title: ket });
-          b.setAttribute('aria-label', `${ket}: ${i.nama}`);
-          b.onclick = () => jalankan(async () => {
-            await cek(db.rpc('sd_geser_indikator', { p_id: i.id, p_arah: arah }));
-            muatUlang();
-          });
-          return b;
-        };
         const buang = buat('button', 'Hapus', { type: 'button' });
         buang.onclick = () => {
           if (buang.textContent === 'Hapus') return void (buang.textContent = 'Yakin? Angka ikut terhapus');
@@ -148,7 +152,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
             muatUlang();
           });
         };
-        sel.append(geser('↑ Naik', -1, no === 0, 'Naikkan'), geser('↓ Turun', 1, no === ind.length - 1, 'Turunkan'), ubah, hapus, buang);
+        sel.append(ubah, hapus, buang);
       }
     });
 
@@ -165,14 +169,17 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
         <label>Cara hitung total<select name="cara">
           <option value="jumlah">Jumlahkan TW I–IV</option>
           <option value="terakhir">Posisi triwulan terakhir</option></select></label>
+        <label>Indikator utama (untuk sub indikator)<select name="induk"><option value="">Tidak ada</option></select></label>
         <p class="pesan galat" role="alert"></p>
         <button></button> <button type="button" class="batal">Batal</button>`;
       form.querySelector('.batal').onclick = () => jendela.close();
       form.querySelector('button').textContent = admin ? 'Simpan indikator' : 'Kirim usulan';
       [...new Set(ind.map((i) => i.satuan))].forEach((s) => form.querySelector('datalist').append(new Option(s)));
+      ind.filter(utama).forEach((p) => form.elements.induk.append(new Option(p.nama, p.id)));
       form.onsubmit = (ev) => {
         ev.preventDefault();
         const nilaiForm = { nama: form.elements.nama.value.trim(), definisi: form.elements.definisi.value.trim(), satuan: form.elements.satuan.value.trim(), cara_hitung: form.elements.cara.value };
+        nilaiForm.induk_id = ['%', 'Rasio'].includes(nilaiForm.satuan) ? null : Number(form.elements.induk.value) || null;
         (async () => {
           if (!nilaiForm.nama || !nilaiForm.satuan) throw new Error('nama dan satuan wajib diisi');
           if (!admin) await cek(db.from('sd_usulan').insert({ jenis: 'indikator', bidang_id: bidang, isi: nilaiForm }));
