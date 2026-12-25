@@ -4,18 +4,24 @@ const MENU = ['Dashboard', 'Sekretariat', 'Trantibum', 'PPUD', 'SDA', 'Linmas', 
 function tampilMasuk(pesan = '') {
   el('layar-app').hidden = true;
   el('menu').replaceChildren();
+  el('isi').replaceChildren();
+  urutanMuat++;
   el('siapa').textContent = '';
   el('layar-masuk').hidden = false;
   el('pesan').textContent = pesan;
 }
 
+let profil = null;
+
 function pilih(tautan) {
   el('menu').querySelectorAll('a').forEach((a) => a.removeAttribute('aria-current'));
   tautan.setAttribute('aria-current', 'page');
   el('judul').textContent = tautan.textContent;
+  halaman(tautan.textContent, profil);
 }
 
 function tampilApp(p) {
+  profil = p;
   const daftar = p.role === 'admin' ? [...MENU, 'Pengaturan'] : MENU;
   el('menu').replaceChildren(...daftar.map((nama) => {
     const a = document.createElement('a');
