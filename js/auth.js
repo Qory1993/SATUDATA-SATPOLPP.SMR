@@ -1,8 +1,9 @@
 async function masuk(email, sandi) {
+  if (!email.includes('@')) email = email.toLowerCase() + '@pidi.local';
   const { error } = await db.auth.signInWithPassword({ email, password: sandi });
   if (!error) return;
   throw new Error(error.message === 'Invalid login credentials'
-    ? 'Email atau kata sandi salah.'
+    ? 'Nama pengguna atau kata sandi salah.'
     : 'Tidak bisa masuk: ' + error.message);
 }
 

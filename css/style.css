@@ -98,3 +98,5 @@ body{font:9.5pt/1.35 Arial,sans-serif}
 #tabel-khusus>button{margin:.5rem .5rem 0 0}
 #tabel-khusus td input{width:10rem}
 @media print{#tabel-khusus{display:none}}
+.pengguna td input[type=password]{width:10rem;display:inline-block;margin-right:.5rem}
+.pengguna td button{display:inline-block}

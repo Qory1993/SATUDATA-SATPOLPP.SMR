@@ -69,7 +69,7 @@ async function halamanPengaturan(nomor) {
       pesan.textContent = error ? 'Gagal: ' + error.message : 'Tersimpan.';
     };
     tampil();
-    isi.replaceChildren(form, contoh);
+    isi.replaceChildren(kelolaPengguna(), form, contoh);
   } catch (e) {
     if (nomor === urutanMuat) isi.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));
   }
