@@ -1,5 +1,5 @@
 const el = (id) => document.getElementById(id);
-const MENU = ['Dashboard', 'Sekretariat', 'Trantibum', 'PPUD', 'SDA', 'Linmas', 'Pelaporan'];
+const MENU = ['Dashboard', 'Sekretariat', 'Trantibum', 'PPUD', 'SDA', 'Linmas', 'Data Integrasi', 'Pelaporan'];
 
 function tampilMasuk(pesan = '') {
   el('layar-app').hidden = true;
