@@ -6,6 +6,8 @@ function tampilMasuk(pesan = '') {
   el('menu').replaceChildren();
   el('isi').replaceChildren();
   urutanMuat++;
+  urutanTabel++;
+  el('tabel-khusus').replaceChildren();
   el('siapa').textContent = '';
   el('layar-masuk').hidden = false;
   el('pesan').textContent = pesan;
@@ -18,6 +20,7 @@ function pilih(tautan) {
   tautan.setAttribute('aria-current', 'page');
   el('judul').textContent = tautan.textContent;
   halaman(tautan.textContent, profil);
+  tabelKhusus(tautan.textContent, profil);
 }
 
 function tampilApp(p) {
@@ -65,6 +68,6 @@ el('form-masuk').onsubmit = async (ev) => {
   el('tombol-masuk').disabled = false;
 };
 el('tombol-keluar').onclick = async () => { await keluar(); tampilMasuk(); };
-el('form-cari').onsubmit = (ev) => { ev.preventDefault(); cari(el('cari').value); };
+el('form-cari').onsubmit = (ev) => { ev.preventDefault(); urutanTabel++; el('tabel-khusus').replaceChildren(); cari(el('cari').value); };
 el('tombol-menu').onclick = () => el('layar-app').classList.toggle('tutup');
 muat();

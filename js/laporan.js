@@ -44,6 +44,15 @@ async function susunLaporan(bidang, tahun, tw) {
       kepala: ['No', 'Indikator', 'Sub indikator', 'Satuan', ...periode.map((t) => 'TW ' + ROMAWI[t - 1]), ...(tw ? [] : ['Total'])],
       baris: d.daftar(id).map(([no, i]) => [no, utamaInd(i) ? i.nama : '', utamaInd(i) ? '' : i.nama, i.satuan,
         ...periode.map((t) => bulat(d.perTw(i, t))), ...(tw ? [] : [bulat(d.total(i))])]) });
+    const khusus = await cek(db.from('sd_tabel').select('*').eq('bidang_id', ID_BIDANG[nama]).order('id'));
+    for (const t of khusus) {
+      const isi = await cek(db.from('sd_tabel_baris').select('triwulan,data').eq('tabel_id', t.id).eq('tahun', tahun).order('id'));
+      for (const q of periode) {
+        const baris = isi.filter((r) => r.triwulan === q);
+        if (baris.length) tabel.push({ judul: `${t.nama}, TW ${ROMAWI[q - 1]}`, kepala: ['No', ...t.kolom.map((k) => k.nama)],
+          baris: baris.map((r, n) => [n + 1, ...t.kolom.map((k) => r.data[k.id] ?? '')]) });
+      }
+    }
     for (const modul of nama === 'Sekretariat' ? ['pegawai', 'sarpras', 'anggaran'] : nama === 'Linmas' ? ['linmas'] : []) {
       const m = MODUL[modul];
       let kolom = m.kolom;
