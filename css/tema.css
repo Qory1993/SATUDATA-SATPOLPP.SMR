@@ -1,45 +1,39 @@
 @media screen{
-:root{color-scheme:light;--latar:#e6edf1;--kartu:#fff;--teks:#1f2f36;--redup:#647880;--samping:#104350;--aksen:#0f5163;--garis:#0f516322;--kepala:#eef4f6;--sorot:#e2f4f2;--galat:#b3261e;--hijau:#35b597;--r:10px}
-body{background:radial-gradient(60rem 40rem at 90% 0,#c9dff0,transparent),radial-gradient(50rem 40rem at 0 100%,#eadfe2,transparent),var(--latar) fixed}
+:root{color-scheme:light;--latar:#f4f5f7;--kartu:#fff;--teks:#14171f;--redup:#454c5c;--samping:#141824;--aksen:#b80f22;--garis:#dde0e6;--kepala:#eceef2;--sorot:#fdeeef;--galat:#b80f22}
+body{font-size:16px}
 #tombol-masuk,.tambah,form button:not([type=button]){background:var(--aksen);border-color:var(--aksen);color:#fff}
-#layar-masuk{background:linear-gradient(150deg,#104350,#0b2b35)}
-#form-masuk{border:0;border-radius:24px;box-shadow:0 24px 60px #0005}
-#form-masuk::before,nav::before{content:"";display:block;background:url(../img/logo.png) center top/contain no-repeat}
+#layar-masuk{background:var(--samping)}
+#form-masuk{border:0;border-top:6px solid var(--aksen);border-radius:16px}
+#form-masuk::before,nav::before{content:"";display:block;background:url(../img/logo.png) center/contain no-repeat}
 #form-masuk::before{height:6rem;margin-bottom:1rem}
-#form-masuk h1,#form-masuk p{text-align:center}
-#form-masuk #pesan{text-align:left}
-#layar-app{padding:14px 14px 14px 0;gap:0;background:linear-gradient(90deg,var(--samping) 7.5rem,transparent 7.5rem)}
-nav{width:8.5rem;padding:0 .5rem 1rem;background:var(--samping);top:14px;height:calc(100vh - 28px)}
-nav::before{height:4.25rem;margin:1rem 0 .75rem;padding:0;border:0}
-nav a{flex-direction:column;gap:.25rem;padding:.55rem .25rem;text-align:center;font-size:.8rem;color:#c5dbe0;line-height:1.3}
-nav a svg{width:2.3rem;height:2.3rem;padding:.55rem;border-radius:12px;background:#ffffff12;transition:background .2s,transform .2s}
-nav a:hover{background:none}
-nav a:hover svg{transform:translateY(-2px)}
-nav a[aria-current]{background:none;color:#fff}
-nav a[aria-current] svg{background:#fff;color:var(--aksen)}
-#layar-app>section{background:#ffffffa8;backdrop-filter:blur(18px);border:1px solid #fff;border-radius:28px;box-shadow:0 10px 40px #0f516318}
-header{border:0}
-header button,#cari{background:#fff;border-color:var(--garis);border-radius:12px}
-#siapa{background:#fff;border-radius:12px;padding:.45rem .9rem;color:var(--teks);font-weight:600}
-.kartu,.gulir,form,dialog{background:#fff;border:1px solid var(--garis);border-radius:18px;box-shadow:0 2px 6px #0f51630d}
-#form-cari{border:0;background:none;box-shadow:none}
-#cari{padding-inline:1rem}
-th{color:var(--redup)}
-input,select,textarea{background:#fff}
-.kisi{grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
-.kartu{--warna:#35b597;position:relative;transition:transform .2s,box-shadow .2s;animation:naik .4s ease-out backwards}
-.kartu:nth-child(4n+2){--warna:#d94f9c}.kartu:nth-child(4n+3){--warna:#4a90e2}.kartu:nth-child(4n){--warna:#e8a33d}
-.kartu:nth-child(2){animation-delay:.07s}.kartu:nth-child(3){animation-delay:.14s}.kartu:nth-child(4){animation-delay:.21s}.kartu:nth-child(n+5){animation-delay:.28s}
-.kartu:hover{transform:translateY(-3px);box-shadow:0 10px 24px #0f516314}
-.kartu::before{content:"";display:block;width:3.25rem;height:2.6rem;margin-bottom:.6rem;border-radius:12px;background:linear-gradient(160deg,color-mix(in srgb,var(--warna) 55%,#fff),var(--warna))}
-.cincin{background:conic-gradient(var(--warna) calc(var(--p)*1%),var(--kepala) 0)}
-.batang i{background:var(--warna);transform-origin:left;animation:isi .7s ease-out}
-.cincin{width:8rem;height:8rem;border-radius:50%;margin:.25rem auto 1rem;display:grid;place-items:center}
-.cincin strong{width:6.4rem;height:6.4rem;margin:0;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:1.4rem}
-dialog::backdrop{background:#0b2b3599}
-#isi{animation:naik .3s ease-out}
+#form-masuk h1,#form-masuk>p{text-align:center}
+nav{width:15.5rem;padding:0 .75rem 1.5rem}
+nav::before{height:5rem;margin:1rem 0;padding:0;border:0}
+nav span{display:block;color:#aab1c2;font-size:.8rem;margin:1rem .75rem .35rem}
+nav a{display:flex;align-items:center;gap:.75rem;color:#fff;border-left:4px solid transparent;border-radius:6px}
+nav a svg{width:1.2rem;height:1.2rem;flex:none}
+nav a[aria-current]{background:#ffffff17;color:#fff;border-left-color:#ff4055}
+#layar-app>section{background:var(--kartu)}
+#siapa{color:var(--teks);font-weight:600}
+th{color:var(--teks);font-size:.9rem}
+.definisi{color:var(--redup);font-size:.9rem}
+.kartu,.gulir,form,dialog{border:1px solid var(--garis);border-radius:12px;box-shadow:0 1px 4px #1418240f}
+#form-cari{border:0;box-shadow:none}
+.kepala-bidang{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.5rem;margin:1.5rem 0 .75rem;padding:.75rem 1rem;border:1px solid var(--garis);border-radius:12px;box-shadow:0 1px 4px #1418240f}
+.kepala-bidang h3{display:flex;align-items:center;gap:.75rem;margin:0 auto 0 0}
+.kepala-bidang h3 svg{width:2.4rem;height:2.4rem;padding:.55rem;border-radius:50%;background:var(--aksen);color:#fff}
+.kepala-bidang div{color:var(--redup)}
+.kepala-bidang b{color:var(--teks);font-size:1.3rem;margin-left:.4rem}
+.kisi{grid-template-columns:repeat(auto-fill,minmax(19rem,1fr));margin:0}
+.kartu p{margin:0 0 .75rem}
+.ukur{display:block;width:12rem;max-width:100%;margin:0 auto}
+.ukur path{fill:none;stroke-width:12;stroke-linecap:round}
+.ukur text{font:700 20px 'Public Sans',sans-serif;fill:var(--teks);text-anchor:middle}
+.kartu strong{text-align:center}
+.grafik{display:grid;grid-template-columns:repeat(4,1fr);gap:.75rem;margin-top:1rem;text-align:center;font-size:.9rem}
+.grafik span{display:flex;align-items:flex-end;justify-content:center;height:6rem;border-bottom:1px solid var(--garis)}
+.grafik i{width:1.4rem;background:var(--aksen);border-radius:4px 4px 0 0;transform-origin:bottom;animation:isi .6s ease-out}
 }
-@keyframes naik{from{opacity:0;transform:translateY(10px)}}
-@keyframes isi{from{transform:scaleX(0)}}
-@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-@media screen and (max-width:48rem){#layar-app{padding:0;background:none}nav{position:static;width:auto;height:auto;background:var(--samping)}nav::before{display:none}nav a{min-width:5rem}#layar-app>section{border-radius:0}}
+@keyframes isi{from{transform:scaleY(0)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+@media screen and (max-width:48rem){nav{width:auto}nav::before,nav span{display:none}nav a{border-left:0}}

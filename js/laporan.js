@@ -164,40 +164,76 @@ function halamanLaporan(nomor) {
   muat();
 }
 
+function ukuran(persen, teks) {
+  const ns = 'http://www.w3.org/2000/svg';
+  const buatSvg = (tag, attr) => {
+    const e = document.createElementNS(ns, tag);
+    Object.entries(attr).forEach(([k, v]) => e.setAttribute(k, v));
+    return e;
+  };
+  const svg = buatSvg('svg', { viewBox: '0 0 120 68', class: 'ukur', role: 'img', 'aria-label': teks });
+  const busur = (warna, isi) => buatSvg('path', { d: 'M10 60a50 50 0 0 1 100 0', pathLength: 100, stroke: warna, 'stroke-dasharray': `${isi} 200` });
+  svg.append(busur('#dde0e6', 100));
+  if (persen > 0) svg.append(busur('#b80f22', Math.min(100, persen)));
+  const t = buatSvg('text', { x: 60, y: 60 });
+  t.textContent = teks;
+  svg.append(t);
+  return svg;
+}
+
+function kepalaBidang(nama, angkaRingkas) {
+  const kotak = buat('div', undefined, { className: 'kepala-bidang' });
+  const judul = buat('h3');
+  judul.append(ikon(nama), nama);
+  kotak.append(judul, ...angkaRingkas.map(([label, nilai]) => {
+    const d = buat('div', label);
+    d.append(buat('b', nilai));
+    return d;
+  }));
+  return kotak;
+}
+
 async function halamanDashboard(nomor, tahun = new Date().getFullYear()) {
   const isi = document.getElementById('isi');
   const pilih = pilihanTahun();
   pilih.value = tahun;
+  pilih.setAttribute('aria-label', 'Tahun');
   pilih.onchange = () => halamanDashboard(nomor, Number(pilih.value));
   try {
-    const d = await dataTahun(tahun);
+    const [d, anggaran] = await Promise.all([dataTahun(tahun),
+      cek(db.from('sd_rekap').select('data').eq('modul', 'anggaran').eq('tahun', tahun))]);
     if (nomor !== urutanMuat) return;
-    const kisi = buat('div', undefined, { className: 'kisi' });
-    Object.entries(BIDANG_MENU).forEach(([nama, id]) => d.daftar(id).filter(([, i]) => utamaInd(i)).forEach(([, i]) => {
-      const kartu = buat('div', undefined, { className: 'kartu' });
-      const nilai = d.total(i);
-      const hasil = buat('strong', nilai == null ? 'Belum ada data' : angka(nilai) + (i.satuan === '%' ? '%' : ''));
-      let tampilan = hasil;
-      if (i.satuan === '%' && nilai != null) {
-        tampilan = buat('div', undefined, { className: 'cincin' });
-        tampilan.style.setProperty('--p', Math.min(100, nilai));
-        tampilan.append(hasil);
-      }
-      kartu.append(buat('small', nama), buat('p', i.nama), tampilan);
-      [1, 2, 3, 4].forEach((t) => {
-        const v = d.perTw(i, t);
-        const baris = buat('div', undefined, { className: 'batang' });
-        const isiBatang = buat('i');
-        const maks = i.satuan === '%' ? 100 : Math.max(...[1, 2, 3, 4].map((q) => d.perTw(i, q) || 0), 1);
-        isiBatang.style.width = Math.min(100, (v || 0) / maks * 100) + '%';
-        const jalur = buat('span');
-        jalur.append(isiBatang);
-        baris.append(buat('b', 'TW ' + ROMAWI[t - 1]), jalur, buat('b', v == null ? '-' : angka(v)));
-        kartu.append(baris);
+    const jml = (kunci) => anggaran.reduce((s, r) => s + kunci.reduce((t, k) => t + Number(r.data[k] || 0), 0), 0);
+    const pagu = jml(['target']), serap = jml(['tw1', 'tw2', 'tw3', 'tw4']);
+    const bagian = [pilih, kepalaBidang('Sekretariat', [['Pagu anggaran', angka(pagu)], ['Realisasi', angka(serap)],
+      ['Serapan', pagu ? angka(serap / pagu * 100) + '%' : '-']])];
+    Object.entries(BIDANG_MENU).forEach(([nama, id]) => {
+      const semua = d.daftar(id).map(([, i]) => i), utama = semua.filter(utamaInd), masukan = semua.filter((i) => !i.penyebut_id);
+      const terisi = masukan.filter((i) => d.total(i) != null).length;
+      const kisi = buat('div', undefined, { className: 'kisi' });
+      utama.forEach((i) => {
+        const kartu = buat('div', undefined, { className: 'kartu' });
+        const nilai = d.total(i);
+        kartu.append(buat('p', i.nama), i.satuan === '%'
+          ? ukuran(nilai || 0, nilai == null ? 'Belum ada' : angka(nilai) + '%')
+          : buat('strong', nilai == null ? 'Belum ada data' : angka(nilai)));
+        const grafik = buat('div', undefined, { className: 'grafik' });
+        const tw = [1, 2, 3, 4].map((t) => d.perTw(i, t));
+        const maks = Math.max(...tw.map((v) => v || 0), i.satuan === '%' ? 100 : 0) || 1;
+        tw.forEach((v, n) => {
+          const kolom = buat('div');
+          const jalur = buat('span'), batang = buat('i');
+          batang.style.height = Math.min(100, (v || 0) / maks * 100) + '%';
+          jalur.append(batang);
+          kolom.append(buat('b', v == null ? '-' : angka(v)), jalur, buat('div', 'TW ' + ROMAWI[n]));
+          grafik.append(kolom);
+        });
+        kartu.append(grafik);
+        kisi.append(kartu);
       });
-      kisi.append(kartu);
-    }));
-    isi.replaceChildren(pilih, kisi);
+      bagian.push(kepalaBidang(nama, [['Indikator', semua.length], ['Sudah diisi', `${terisi} dari ${masukan.length}`]]), kisi);
+    });
+    isi.replaceChildren(...bagian);
   } catch (e) {
     if (nomor === urutanMuat) isi.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));
   }

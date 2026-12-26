@@ -56,11 +56,14 @@ function tampilApp(p) {
     a.onclick = () => pilih(a);
     return a;
   }));
+  const tautan = (nama) => [...el('menu').querySelectorAll('a')].find((a) => a.textContent === nama);
+  [['Dashboard', 'Beranda'], ['Sekretariat', 'Data bidang'], ['Data Integrasi', 'Laporan dan data'], ['Pengaturan', 'Administrasi']]
+    .forEach(([nama, label]) => tautan(nama)?.before(Object.assign(document.createElement('span'), { textContent: label })));
   el('siapa').textContent = [p.nama, p.role === 'admin' ? 'Admin' : 'Operator', p.bidang]
     .filter(Boolean).join(', ');
   el('layar-masuk').hidden = true;
   el('layar-app').hidden = false;
-  pilih(el('menu').querySelector(`a[href="${location.hash}"]`) || el('menu').firstChild);
+  pilih(el('menu').querySelector(`a[href="${location.hash}"]`) || el('menu').querySelector('a'));
 }
 
 async function muat() {
