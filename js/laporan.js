@@ -100,13 +100,12 @@ function halamanLaporan(nomor) {
     excel.disabled = cetak.disabled = true;
     lembar.replaceChildren(buat('p', 'Memuat data…'));
     try {
-      const hasil = await susunLaporan(bidang.value ? [bidang.value] : HALAMAN_BIDANG, Number(tahun.value), Number(tw.value));
+      const [hasil, k] = await Promise.all([susunLaporan(bidang.value ? [bidang.value] : HALAMAN_BIDANG, Number(tahun.value), Number(tw.value)), bacaKop()]);
       if (ini !== ke || nomor !== urutanMuat) return;
       tabel = hasil;
-      const kop = buat('div', undefined, { className: 'kop' });
-      kop.append(buat('strong', 'SATUAN POLISI PAMONG PRAJA KOTA SAMARINDA'),
-        buat('p', `Laporan data triwulan ${ROMAWI[tw.value - 1]} tahun ${tahun.value}`));
-      lembar.replaceChildren(kop, ...tabel.flatMap((t) => [buat('h3', t.judul), elemenTabel(t)]));
+      const kop = elemenKop(k);
+      const judulLaporan = buat('p', `Laporan data triwulan ${ROMAWI[tw.value - 1]} tahun ${tahun.value}`, { className: 'judul-laporan' });
+      lembar.replaceChildren(kop, judulLaporan, ...tabel.flatMap((t) => [buat('h3', t.judul), elemenTabel(t)]));
       excel.disabled = cetak.disabled = false;
     } catch (e) {
       if (ini === ke) lembar.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));

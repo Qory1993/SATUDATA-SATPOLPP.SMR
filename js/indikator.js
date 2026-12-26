@@ -18,6 +18,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
   const nomor = ++urutanMuat;
   const isi = document.getElementById('isi');
   const bidang = BIDANG_MENU[nama];
+  if (nama === 'Pengaturan' && profil.role === 'admin') return halamanPengaturan(nomor);
   if (nama === 'Dashboard') return halamanDashboard(nomor);
   if (nama === 'Pelaporan') return halamanLaporan(nomor);
   if (nama === 'Sekretariat') {

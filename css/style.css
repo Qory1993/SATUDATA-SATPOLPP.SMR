@@ -63,3 +63,6 @@ tr.utama .definisi{font-weight:400}
 li a{color:inherit}
 @page{size:landscape;margin:1cm}
 @media print{:root{--latar:#fff;--kartu:#fff;--teks:#000;--garis:#999}nav,header,.alat,#judul{display:none!important}section{padding:0}body{font-size:9pt}.gulir{overflow:visible}th{white-space:normal}td.nama{min-width:0}th,td{padding:.2rem}.kop{text-align:center}}
+.kop{display:flex;align-items:center;justify-content:center;gap:1rem;text-align:center;margin-top:1rem;padding-bottom:.5rem;border-bottom:3px double var(--garis)}
+.kop img{max-height:5rem;max-width:6rem}
+.judul-laporan{text-align:center}
