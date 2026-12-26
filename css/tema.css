@@ -1,0 +1,30 @@
+@media screen{
+:root{color-scheme:dark;--latar:#070d18;--kartu:#0e1727;--teks:#e6eefb;--redup:#8fa3c2;--samping:#0a1220;--aksen:#38d5ee;--garis:#e6eefb1c;--kepala:#142136;--sorot:#12283b;--galat:#ff8f8f;--r:10px}
+body{background:linear-gradient(#e6eefb08 1px,transparent 1px) 0 0/32px 32px,linear-gradient(90deg,#e6eefb08 1px,transparent 1px) 0 0/32px 32px,var(--latar)}
+h1,h2,h3,h4,nav::before{font-family:'Sora',system-ui,sans-serif;letter-spacing:-.01em}
+#tombol-masuk,.tambah,form button:not([type=button]){background:var(--aksen);border-color:var(--aksen);color:#04121a}
+#layar-masuk{background:none}
+#form-masuk{border:1px solid var(--garis);border-top:2px solid var(--aksen);border-radius:18px;box-shadow:inset 0 1px 0 #ffffff0d,0 24px 60px #0006}
+input,select,textarea{background:#0a1220}
+nav{border-right:1px solid var(--garis);width:15.5rem}
+nav::before{border-bottom:1px solid var(--garis);color:var(--teks)}
+nav a{display:flex;align-items:center;gap:.7rem;color:var(--redup)}
+nav a svg{width:1.15rem;height:1.15rem;flex:none}
+nav a[aria-current]{background:var(--sorot);color:var(--aksen);box-shadow:inset 3px 0 0 var(--aksen)}
+.kartu,.gulir,form,dialog{border-radius:16px;box-shadow:inset 0 1px 0 #ffffff0d}
+#form-cari{box-shadow:none;border-radius:0}
+#cari{border-radius:99px;padding-inline:1.1rem}
+th{color:var(--redup);font-weight:600}
+.kisi{grid-template-columns:repeat(auto-fill,minmax(20rem,1fr))}
+.kartu{transition:border-color .2s}
+.kartu:hover{border-color:#38d5ee66}
+.kartu strong{font-family:'Sora',sans-serif;font-size:2.2rem}
+.cincin{width:8rem;height:8rem;border-radius:50%;margin:.25rem auto 1rem;display:grid;place-items:center;background:conic-gradient(var(--aksen) calc(var(--p)*1%),var(--kepala) 0)}
+.cincin strong{width:6.4rem;height:6.4rem;margin:0;border-radius:50%;background:var(--kartu);display:grid;place-items:center;font-size:1.4rem}
+dialog{border:1px solid var(--garis)}
+dialog::backdrop{background:#02060dcc}
+#isi{animation:masuk .25s ease-out}
+}
+@keyframes masuk{from{opacity:0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+@media screen and (max-width:48rem){nav{width:auto;border-right:0;border-bottom:1px solid var(--garis)}}

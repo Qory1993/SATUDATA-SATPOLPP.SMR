@@ -176,8 +176,14 @@ async function halamanDashboard(nomor, tahun = new Date().getFullYear()) {
     Object.entries(BIDANG_MENU).forEach(([nama, id]) => d.daftar(id).filter(([, i]) => utamaInd(i)).forEach(([, i]) => {
       const kartu = buat('div', undefined, { className: 'kartu' });
       const nilai = d.total(i);
-      kartu.append(buat('small', nama), buat('p', i.nama),
-        buat('strong', nilai == null ? 'Belum ada data' : angka(nilai) + (i.satuan === '%' ? '%' : '')));
+      const hasil = buat('strong', nilai == null ? 'Belum ada data' : angka(nilai) + (i.satuan === '%' ? '%' : ''));
+      let tampilan = hasil;
+      if (i.satuan === '%' && nilai != null) {
+        tampilan = buat('div', undefined, { className: 'cincin' });
+        tampilan.style.setProperty('--p', Math.min(100, nilai));
+        tampilan.append(hasil);
+      }
+      kartu.append(buat('small', nama), buat('p', i.nama), tampilan);
       [1, 2, 3, 4].forEach((t) => {
         const v = d.perTw(i, t);
         const baris = buat('div', undefined, { className: 'batang' });
