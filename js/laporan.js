@@ -37,23 +37,35 @@ async function dataTahun(tahun) {
 async function susunLaporan(bidang, tahun, tw) {
   const d = await dataTahun(tahun);
   const tabel = [];
+  const periode = tw ? [tw] : [1, 2, 3, 4]; // tw 0 = tahunan
   for (const nama of bidang) {
     const id = BIDANG_MENU[nama];
     if (id) tabel.push({ judul: `Indikator ${nama}`,
-      kepala: ['No', 'Indikator', 'Sub indikator', 'Satuan', ...ROMAWI.slice(0, tw).map((r) => 'TW ' + r), 'Total'],
+      kepala: ['No', 'Indikator', 'Sub indikator', 'Satuan', ...periode.map((t) => 'TW ' + ROMAWI[t - 1]), ...(tw ? [] : ['Total'])],
       baris: d.daftar(id).map(([no, i]) => [no, utamaInd(i) ? i.nama : '', utamaInd(i) ? '' : i.nama, i.satuan,
-        ...[1, 2, 3, 4].slice(0, tw).map((t) => bulat(d.perTw(i, t))), bulat(d.total(i, tw))]) });
+        ...periode.map((t) => bulat(d.perTw(i, t))), ...(tw ? [] : [bulat(d.total(i))])]) });
     for (const modul of nama === 'Sekretariat' ? ['pegawai', 'sarpras', 'anggaran'] : nama === 'Linmas' ? ['linmas'] : []) {
       const m = MODUL[modul];
+      let kolom = m.kolom;
+      if (!m.tw && tw) { // anggaran per triwulan
+        const n = 'tw' + tw;
+        kolom = [...m.kolom.filter((c) => c.kunci === 'target' || c.kunci === n),
+          { grup: '', judul: 'Serapan triwulan ini (%)', hitung: (r) => Number(r.target) ? Number(r[n] || 0) / r.target * 100 : null },
+          ...m.kolom.filter((c) => c.kunci === 'ket')];
+      }
       const [baris, isi] = await Promise.all([
         cek(db.from('sd_baris').select('nama').eq('modul', modul).order('id')),
-        cek(db.from('sd_rekap').select('baris,data').eq('modul', modul).eq('tahun', tahun).eq('triwulan', m.tw ? tw : 0))]);
-      const peta = Object.fromEntries(isi.map((r) => [r.baris, r.data]));
-      tabel.push({ judul: m.judul, kepala: ['No', 'Uraian', ...m.kolom.map((c) => c.grup ? `${c.grup}: ${c.judul}` : c.judul)],
-        baris: baris.map((b, n) => [n + 1, b.nama, ...m.kolom.map((c) => {
-          const r = peta[b.nama] || {};
-          return c.hitung ? bulat(c.hitung(r)) : r[c.kunci] ?? '';
-        })]) });
+        cek(db.from('sd_rekap').select('baris,triwulan,data').eq('modul', modul).eq('tahun', tahun))]);
+      for (const t of m.tw ? periode : [0]) {
+        const peta = Object.fromEntries(isi.filter((r) => r.triwulan === t).map((r) => [r.baris, r.data]));
+        if (!tw && m.tw && !Object.keys(peta).length) continue;
+        tabel.push({ judul: m.judul + (t ? `, TW ${ROMAWI[t - 1]}` : ''),
+          kepala: ['No', 'Uraian', ...kolom.map((c) => c.grup ? `${c.grup}: ${c.judul}` : c.judul)],
+          baris: baris.map((b, no) => [no + 1, b.nama, ...kolom.map((c) => {
+            const r = peta[b.nama] || {};
+            return c.hitung ? bulat(c.hitung(r)) : r[c.kunci] ?? '';
+          })]) });
+      }
     }
   }
   return tabel;
@@ -101,7 +113,7 @@ const twSekarang = () => Math.floor(new Date().getMonth() / 3) + 1;
 function halamanLaporan(nomor) {
   const bidang = pilihan([['', 'Semua bidang'], ...HALAMAN_BIDANG.map((n) => [n, n])], '');
   const tahun = pilihanTahun();
-  const tw = pilihan(ROMAWI.map((r, n) => [n + 1, 'Triwulan ' + r]), twSekarang());
+  const tw = pilihan([[0, 'Tahunan'], ...ROMAWI.map((r, n) => [n + 1, 'Triwulan ' + r])], twSekarang());
   const excel = buat('button', 'Unduh Excel', { type: 'button' });
   const cetak = buat('button', 'Cetak / simpan PDF', { type: 'button' });
   const alat = buat('div', undefined, { className: 'alat' });
@@ -119,7 +131,7 @@ function halamanLaporan(nomor) {
       if (ini !== ke || nomor !== urutanMuat) return;
       tabel = hasil;
       const kop = elemenKop(k);
-      const judulLaporan = buat('p', `Laporan data triwulan ${ROMAWI[tw.value - 1]} tahun ${tahun.value}`, { className: 'judul-laporan' });
+      const judulLaporan = buat('p', Number(tw.value) ? `Laporan data triwulan ${ROMAWI[tw.value - 1]} tahun ${tahun.value}` : `Laporan data tahunan ${tahun.value}`, { className: 'judul-laporan' });
       lembar.replaceChildren(kop, judulLaporan, ...tabel.map((t) => {
         const bagian = buat('section', undefined, { className: 'bagian' });
         bagian.append(buat('h3', t.judul), elemenTabel(t));
@@ -137,7 +149,7 @@ function halamanLaporan(nomor) {
     const buku = XLSX.utils.book_new();
     tabel.forEach((t, n) => XLSX.utils.book_append_sheet(buku, XLSX.utils.aoa_to_sheet([t.kepala, ...t.baris]),
       `${n + 1} ${t.judul}`.replace(/[\\/?*[\]:]/g, '').slice(0, 31)));
-    XLSX.writeFile(buku, `PIDI_${bidang.value || 'Semua'}_${tahun.value}_TW${tw.value}.xlsx`);
+    XLSX.writeFile(buku, `PIDI_${bidang.value || 'Semua'}_${tahun.value}_${Number(tw.value) ? 'TW' + tw.value : 'Tahunan'}.xlsx`);
   };
   document.getElementById('isi').replaceChildren(alat, lembar);
   muat();
