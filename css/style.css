@@ -52,3 +52,14 @@ td.otomatis{background:#d4a72c33}
 td.otomatis:empty::after{content:"otomatis";font-size:.8rem;opacity:.7}
 tr.utama{background:#d4a72c1f;font-weight:600}
 tr.utama .definisi{font-weight:400}
+#form-cari{margin:0;padding:0;border:0;background:none;max-width:18rem}
+.alat{display:flex;flex-wrap:wrap;gap:.5rem}
+.kisi{display:grid;grid-template-columns:repeat(auto-fill,minmax(17rem,1fr));gap:1rem;margin-top:1rem}
+.kartu{background:var(--kartu);border-top:4px solid var(--aksen);padding:1rem}
+.kartu strong{font-size:1.8rem}
+.batang{display:grid;grid-template-columns:3.5rem 1fr 3.5rem;gap:.5rem;align-items:center;font-size:.8rem}
+.batang span{background:var(--garis);height:.6rem}
+.batang i{display:block;height:100%;background:var(--aksen)}
+li a{color:inherit}
+@page{size:landscape;margin:1cm}
+@media print{:root{--latar:#fff;--kartu:#fff;--teks:#000;--garis:#999}nav,header,.alat,#judul{display:none!important}section{padding:0}body{font-size:9pt}.gulir{overflow:visible}th{white-space:normal}td.nama{min-width:0}th,td{padding:.2rem}.kop{text-align:center}}

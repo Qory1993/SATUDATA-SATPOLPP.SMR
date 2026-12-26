@@ -18,6 +18,8 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
   const nomor = ++urutanMuat;
   const isi = document.getElementById('isi');
   const bidang = BIDANG_MENU[nama];
+  if (nama === 'Dashboard') return halamanDashboard(nomor);
+  if (nama === 'Pelaporan') return halamanLaporan(nomor);
   if (nama === 'Sekretariat') {
     const pilihT = buat('select');
     for (let t = new Date().getFullYear() + 1; t >= 2024; t--) pilihT.append(new Option(t, t, false, t === tahun));

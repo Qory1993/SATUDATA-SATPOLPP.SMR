@@ -65,5 +65,6 @@ el('form-masuk').onsubmit = async (ev) => {
   el('tombol-masuk').disabled = false;
 };
 el('tombol-keluar').onclick = async () => { await keluar(); tampilMasuk(); };
+el('form-cari').onsubmit = (ev) => { ev.preventDefault(); cari(el('cari').value); };
 el('tombol-menu').onclick = () => el('layar-app').classList.toggle('tutup');
 muat();

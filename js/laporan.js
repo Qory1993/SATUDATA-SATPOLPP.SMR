@@ -1,0 +1,190 @@
+const HALAMAN_BIDANG = ['Sekretariat', 'Trantibum', 'PPUD', 'SDA', 'Linmas'];
+const ROMAWI = ['I', 'II', 'III', 'IV'];
+const utamaInd = (i) => i.satuan === '%' || i.satuan === 'Rasio';
+const bulat = (v) => v == null ? '' : Math.round(v * 100) / 100;
+
+async function dataTahun(tahun) {
+  const [ind, nilai] = await Promise.all([
+    cek(db.from('sd_indikator').select('*').order('urutan').order('id')),
+    cek(db.from('sd_nilai').select('indikator_id,triwulan,realisasi').eq('tahun', tahun))]);
+  const peta = Object.fromEntries(ind.map((i) => [i.id, i]));
+  const data = {};
+  nilai.forEach((n) => { (data[n.indikator_id] ||= {})[n.triwulan] = n.realisasi; });
+  const rumus = (i, ambil) => {
+    const a = ambil(i.pembilang_id), a2 = i.pembilang2_id ? ambil(i.pembilang2_id) : 0, b = ambil(i.penyebut_id);
+    return a == null || a2 == null || !Number(b) ? null : (Number(a) + Number(a2)) / b * i.pengali;
+  };
+  const perTw = (i, tw) => i.penyebut_id ? rumus(i, (id) => data[id]?.[tw]) : data[i.id]?.[tw] ?? null;
+  const total = (i, sampai = 4) => {
+    if (i.penyebut_id) return rumus(i, (id) => peta[id] ? total(peta[id], sampai) : null);
+    const v = [1, 2, 3, 4].slice(0, sampai).map((t) => data[i.id]?.[t]).filter((x) => x != null);
+    if (!v.length) return null;
+    return i.cara_hitung === 'jumlah' ? v.reduce((s, x) => s + Number(x), 0) : Number(v.at(-1));
+  };
+  const daftar = (bidang) => {
+    const a = ind.filter((i) => i.bidang_id === bidang && i.aktif), hasil = [];
+    a.filter(utamaInd).forEach((p, n) => {
+      hasil.push([`${n + 1}`, p]);
+      a.filter((c) => !utamaInd(c) && c.induk_id === p.id).forEach((c, m) => hasil.push([`${n + 1}.${m + 1}`, c]));
+    });
+    a.filter((i) => !hasil.some((h) => h[1] === i)).forEach((i, n) => hasil.push([`L.${n + 1}`, i]));
+    return hasil;
+  };
+  return { daftar, perTw, total };
+}
+
+// Setiap tabel laporan: { judul, kepala, baris }
+async function susunLaporan(bidang, tahun, tw) {
+  const d = await dataTahun(tahun);
+  const tabel = [];
+  for (const nama of bidang) {
+    const id = BIDANG_MENU[nama];
+    if (id) tabel.push({ judul: `Indikator ${nama}`,
+      kepala: ['No', 'Indikator', 'Sub indikator', 'Satuan', ...ROMAWI.slice(0, tw).map((r) => 'TW ' + r), 'Total'],
+      baris: d.daftar(id).map(([no, i]) => [no, utamaInd(i) ? i.nama : '', utamaInd(i) ? '' : i.nama, i.satuan,
+        ...[1, 2, 3, 4].slice(0, tw).map((t) => bulat(d.perTw(i, t))), bulat(d.total(i, tw))]) });
+    for (const modul of nama === 'Sekretariat' ? ['pegawai', 'sarpras', 'anggaran'] : nama === 'Linmas' ? ['linmas'] : []) {
+      const m = MODUL[modul];
+      const [baris, isi] = await Promise.all([
+        cek(db.from('sd_baris').select('nama').eq('modul', modul).order('id')),
+        cek(db.from('sd_rekap').select('baris,data').eq('modul', modul).eq('tahun', tahun).eq('triwulan', m.tw ? tw : 0))]);
+      const peta = Object.fromEntries(isi.map((r) => [r.baris, r.data]));
+      tabel.push({ judul: m.judul, kepala: ['No', 'Uraian', ...m.kolom.map((c) => c.grup ? `${c.grup}: ${c.judul}` : c.judul)],
+        baris: baris.map((b, n) => [n + 1, b.nama, ...m.kolom.map((c) => {
+          const r = peta[b.nama] || {};
+          return c.hitung ? bulat(c.hitung(r)) : r[c.kunci] ?? '';
+        })]) });
+    }
+  }
+  return tabel;
+}
+
+function elemenTabel(t) {
+  const tabel = buat('table');
+  const kepala = tabel.createTHead().insertRow();
+  t.kepala.forEach((h) => kepala.append(buat('th', h)));
+  const badan = tabel.createTBody();
+  t.baris.forEach((b) => {
+    const tr = badan.insertRow();
+    b.forEach((v) => { tr.insertCell().textContent = typeof v === 'number' ? angka(v) : v; });
+  });
+  const gulir = buat('div', undefined, { className: 'gulir' });
+  gulir.append(tabel);
+  return gulir;
+}
+
+function pilihan(opsi, awal) {
+  const s = buat('select');
+  opsi.forEach(([nilai, teks]) => s.append(new Option(teks, nilai)));
+  s.value = awal;
+  return s;
+}
+const pilihanTahun = () => {
+  const y = new Date().getFullYear();
+  return pilihan([y + 1, y, y - 1, y - 2].map((t) => [t, t]), y);
+};
+const twSekarang = () => Math.floor(new Date().getMonth() / 3) + 1;
+
+function halamanLaporan(nomor) {
+  const bidang = pilihan([['', 'Semua bidang'], ...HALAMAN_BIDANG.map((n) => [n, n])], '');
+  const tahun = pilihanTahun();
+  const tw = pilihan(ROMAWI.map((r, n) => [n + 1, 'Triwulan ' + r]), twSekarang());
+  const excel = buat('button', 'Unduh Excel', { type: 'button' });
+  const cetak = buat('button', 'Cetak / simpan PDF', { type: 'button' });
+  const alat = buat('div', undefined, { className: 'alat' });
+  alat.append(bidang, tahun, tw, excel, cetak);
+  const lembar = buat('div');
+  let tabel = [], ke = 0;
+  const muat = async () => {
+    const ini = ++ke;
+    excel.disabled = cetak.disabled = true;
+    lembar.replaceChildren(buat('p', 'Memuat data…'));
+    try {
+      const hasil = await susunLaporan(bidang.value ? [bidang.value] : HALAMAN_BIDANG, Number(tahun.value), Number(tw.value));
+      if (ini !== ke || nomor !== urutanMuat) return;
+      tabel = hasil;
+      const kop = buat('div', undefined, { className: 'kop' });
+      kop.append(buat('strong', 'SATUAN POLISI PAMONG PRAJA KOTA SAMARINDA'),
+        buat('p', `Laporan data triwulan ${ROMAWI[tw.value - 1]} tahun ${tahun.value}`));
+      lembar.replaceChildren(kop, ...tabel.flatMap((t) => [buat('h3', t.judul), elemenTabel(t)]));
+      excel.disabled = cetak.disabled = false;
+    } catch (e) {
+      if (ini === ke) lembar.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));
+    }
+  };
+  [bidang, tahun, tw].forEach((s) => { s.onchange = muat; });
+  cetak.onclick = () => window.print();
+  excel.onclick = () => {
+    if (!window.XLSX) return alert('Pustaka Excel gagal dimuat. Muat ulang halaman.');
+    const buku = XLSX.utils.book_new();
+    tabel.forEach((t, n) => XLSX.utils.book_append_sheet(buku, XLSX.utils.aoa_to_sheet([t.kepala, ...t.baris]),
+      `${n + 1} ${t.judul}`.replace(/[\\/?*[\]:]/g, '').slice(0, 31)));
+    XLSX.writeFile(buku, `PIDI_${bidang.value || 'Semua'}_${tahun.value}_TW${tw.value}.xlsx`);
+  };
+  document.getElementById('isi').replaceChildren(alat, lembar);
+  muat();
+}
+
+async function halamanDashboard(nomor, tahun = new Date().getFullYear()) {
+  const isi = document.getElementById('isi');
+  const pilih = pilihanTahun();
+  pilih.value = tahun;
+  pilih.onchange = () => halamanDashboard(nomor, Number(pilih.value));
+  try {
+    const d = await dataTahun(tahun);
+    if (nomor !== urutanMuat) return;
+    const kisi = buat('div', undefined, { className: 'kisi' });
+    Object.entries(BIDANG_MENU).forEach(([nama, id]) => d.daftar(id).filter(([, i]) => utamaInd(i)).forEach(([, i]) => {
+      const kartu = buat('div', undefined, { className: 'kartu' });
+      const nilai = d.total(i);
+      kartu.append(buat('small', nama), buat('p', i.nama),
+        buat('strong', nilai == null ? 'Belum ada data' : angka(nilai) + (i.satuan === '%' ? '%' : '')));
+      [1, 2, 3, 4].forEach((t) => {
+        const v = d.perTw(i, t);
+        const baris = buat('div', undefined, { className: 'batang' });
+        const isiBatang = buat('i');
+        const maks = i.satuan === '%' ? 100 : Math.max(...[1, 2, 3, 4].map((q) => d.perTw(i, q) || 0), 1);
+        isiBatang.style.width = Math.min(100, (v || 0) / maks * 100) + '%';
+        const jalur = buat('span');
+        jalur.append(isiBatang);
+        baris.append(buat('b', 'TW ' + ROMAWI[t - 1]), jalur, buat('b', v == null ? '-' : angka(v)));
+        kartu.append(baris);
+      });
+      kisi.append(kartu);
+    }));
+    isi.replaceChildren(pilih, kisi);
+  } catch (e) {
+    if (nomor === urutanMuat) isi.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));
+  }
+}
+
+async function cari(kata) {
+  const q = kata.trim().toLowerCase();
+  if (!q) return;
+  const nomor = ++urutanMuat;
+  const isi = document.getElementById('isi');
+  document.getElementById('judul').textContent = `Hasil pencarian "${kata.trim()}"`;
+  try {
+    const [ind, baris] = await Promise.all([
+      cek(db.from('sd_indikator').select('bidang_id,nama,definisi,satuan').eq('aktif', true)),
+      cek(db.from('sd_baris').select('modul,nama'))]);
+    if (nomor !== urutanMuat) return;
+    const cocok = (...t) => t.join(' ').toLowerCase().includes(q);
+    const hasil = [
+      ...ind.filter((i) => cocok(i.nama, i.definisi, i.satuan))
+        .map((i) => [Object.keys(BIDANG_MENU).find((n) => BIDANG_MENU[n] === i.bidang_id), i.nama]),
+      ...baris.filter((b) => cocok(b.nama, MODUL[b.modul].judul))
+        .map((b) => [b.modul === 'linmas' ? 'Linmas' : 'Sekretariat', `${MODUL[b.modul].judul}: ${b.nama}`])];
+    const daftar = buat('ul');
+    hasil.forEach(([hal, teks]) => {
+      const li = buat('li');
+      const a = buat('a', `${hal}: ${teks}`, { href: '#' + String(hal).toLowerCase() });
+      a.onclick = () => [...document.querySelectorAll('#menu a')].find((m) => m.textContent === hal)?.click();
+      li.append(a);
+      daftar.append(li);
+    });
+    isi.replaceChildren(hasil.length ? daftar : buat('p', 'Tidak ada yang cocok. Coba kata lain.'));
+  } catch (e) {
+    if (nomor === urutanMuat) isi.replaceChildren(buat('p', 'Gagal mencari: ' + e.message));
+  }
+}

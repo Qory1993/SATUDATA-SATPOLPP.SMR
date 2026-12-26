@@ -22,6 +22,7 @@
   <section>
     <header>
       <button id="tombol-menu" type="button" aria-controls="menu">Menu</button>
+      <form id="form-cari" role="search"><input id="cari" type="search" placeholder="Cari data, lalu Enter" aria-label="Cari data"></form>
       <span id="siapa"></span>
       <button id="tombol-keluar" type="button">Keluar</button>
     </header>
@@ -31,10 +32,12 @@
 </div>
 <noscript>Aktifkan JavaScript untuk memakai aplikasi.</noscript>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="js/config.js"></script>
 <script src="js/auth.js"></script>
 <script src="js/rekap.js"></script>
 <script src="js/indikator.js"></script>
+<script src="js/laporan.js"></script>
 <script src="js/app.js"></script>
 </body>
 </html>
