@@ -91,3 +91,6 @@ body{font:9.5pt/1.35 Arial,sans-serif}
 .lapor.padat{font-size:7.5pt}
 .lapor.padat th,.lapor.padat td{padding:2px 3px}
 }
+.alat input{width:auto;margin:0}
+.ttd{width:18rem;margin:2rem 0 0 auto;text-align:center;break-inside:avoid}
+.nama-ttd{margin-top:5rem;font-weight:700;text-decoration:underline}

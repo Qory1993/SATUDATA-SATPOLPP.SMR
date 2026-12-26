@@ -9,6 +9,16 @@ function elemenKop(k) {
   return kop;
 }
 
+function elemenTtd(k, tanggal) {
+  const blok = buat('div', undefined, { className: 'ttd' });
+  const tgl = new Date((tanggal || new Date().toLocaleDateString('sv')) + 'T00:00:00')
+    .toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+  blok.append(buat('div', `${k.ttd_lokasi}, ${tgl}`), buat('div', k.ttd_jabatan),
+    buat('div', k.ttd_nama || '........................................', { className: 'nama-ttd' }),
+    buat('div', 'NIP. ' + k.ttd_nip));
+  return blok;
+}
+
 // Perkecil gambar agar ringan disimpan
 async function kecilkanLogo(berkas) {
   if (!['image/png', 'image/jpeg'].includes(berkas.type)) throw new Error('Logo harus PNG atau JPG');
@@ -31,8 +41,15 @@ async function halamanPengaturan(nomor) {
       <label>Alamat<input name="alamat"></label>
       <label>Situs<input name="situs"></label>
       <label>Logo (PNG atau JPG)<input name="berkas" type="file" accept="image/png,image/jpeg"></label>
+      <h3>Penanda tangan laporan</h3>
+      <label>Lokasi<input name="ttd_lokasi"></label>
+      <label>Jabatan<input name="ttd_jabatan"></label>
+      <label>Nama<input name="ttd_nama"></label>
+      <label>NIP<input name="ttd_nip" inputmode="numeric"></label>
       <p class="pesan" role="status"></p><button>Simpan</button> <button type="button">Hapus logo</button>`;
-    ['instansi', 'alamat', 'situs'].forEach((n) => { form.elements[n].value = k[n]; });
+    const TTD = ['ttd_lokasi', 'ttd_jabatan', 'ttd_nama', 'ttd_nip'];
+    ['instansi', 'alamat', 'situs', ...TTD].forEach((n) => { form.elements[n].value = k[n]; });
+    form.querySelector('h3').textContent = 'Kop laporan';
     const pesan = form.querySelector('.pesan'), contoh = buat('div');
     const tampil = () => contoh.replaceChildren(elemenKop({ instansi: form.elements.instansi.value,
       alamat: form.elements.alamat.value, situs: form.elements.situs.value, logo }));
@@ -47,7 +64,8 @@ async function halamanPengaturan(nomor) {
     form.onsubmit = async (ev) => {
       ev.preventDefault();
       const { error } = await db.from('sd_pengaturan').update({ instansi: form.elements.instansi.value.trim(),
-        alamat: form.elements.alamat.value.trim(), situs: form.elements.situs.value.trim(), logo }).eq('id', 1);
+        alamat: form.elements.alamat.value.trim(), situs: form.elements.situs.value.trim(), logo,
+        ...Object.fromEntries(TTD.map((n) => [n, form.elements[n].value.trim()])) }).eq('id', 1);
       pesan.textContent = error ? 'Gagal: ' + error.message : 'Tersimpan.';
     };
     tampil();

@@ -105,7 +105,9 @@ function halamanLaporan(nomor) {
   const excel = buat('button', 'Unduh Excel', { type: 'button' });
   const cetak = buat('button', 'Cetak / simpan PDF', { type: 'button' });
   const alat = buat('div', undefined, { className: 'alat' });
-  alat.append(bidang, tahun, tw, excel, cetak);
+  const tanggal = buat('input', undefined, { type: 'date', value: new Date().toLocaleDateString('sv') });
+  tanggal.setAttribute('aria-label', 'Tanggal tanda tangan');
+  alat.append(bidang, tahun, tw, tanggal, excel, cetak);
   const lembar = buat('div');
   let tabel = [], ke = 0;
   const muat = async () => {
@@ -122,13 +124,13 @@ function halamanLaporan(nomor) {
         const bagian = buat('section', undefined, { className: 'bagian' });
         bagian.append(buat('h3', t.judul), elemenTabel(t));
         return bagian;
-      }), buat('p', 'Dicetak pada ' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), { className: 'dicetak' }));
+      }), elemenTtd(k, tanggal.value));
       excel.disabled = cetak.disabled = false;
     } catch (e) {
       if (ini === ke) lembar.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));
     }
   };
-  [bidang, tahun, tw].forEach((s) => { s.onchange = muat; });
+  [bidang, tahun, tw, tanggal].forEach((s) => { s.onchange = muat; });
   cetak.onclick = () => window.print();
   excel.onclick = () => {
     if (!window.XLSX) return alert('Pustaka Excel gagal dimuat. Muat ulang halaman.');
