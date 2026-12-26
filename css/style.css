@@ -66,3 +66,28 @@ li a{color:inherit}
 .kop{display:flex;align-items:center;justify-content:center;gap:1rem;text-align:center;margin-top:1rem;padding-bottom:.5rem;border-bottom:3px double var(--garis)}
 .kop img{max-height:5rem;max-width:6rem}
 .judul-laporan{text-align:center}
+section.bagian{padding:0}
+.lapor th{white-space:normal}
+.lapor td.no{width:2.5rem;text-align:center}
+.lapor td.uraian{min-width:11rem;text-align:left}
+.lapor td.angka{text-align:right}
+.dicetak{text-align:right;font-size:.8rem}
+@page{size:A4 landscape;margin:12mm}
+@media print{
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+body{font:9.5pt/1.35 Arial,sans-serif}
+#layar-app,#layar-app>section{display:block;min-height:0}
+.kop{margin-top:0;border-bottom-color:#000}
+.kop strong{font-size:13pt}
+.judul-laporan{font-size:11pt;font-weight:700;text-transform:uppercase}
+.bagian h3{margin:14px 0 6px;font-size:10.5pt;break-after:avoid}
+.lapor{width:100%;background:#fff}
+.lapor thead{display:table-header-group}
+.lapor tr{break-inside:avoid}
+.lapor th,.lapor td{border:.6pt solid #555;padding:3px 5px}
+.lapor th{background:#dfe5df}
+.lapor tr.utama td{background:#f6edd0;font-weight:700}
+.lapor td.uraian{min-width:0}
+.lapor.padat{font-size:7.5pt}
+.lapor.padat th,.lapor.padat td{padding:2px 3px}
+}

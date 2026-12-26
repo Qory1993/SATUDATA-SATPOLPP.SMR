@@ -60,13 +60,26 @@ async function susunLaporan(bidang, tahun, tw) {
 }
 
 function elemenTabel(t) {
-  const tabel = buat('table');
-  const kepala = tabel.createTHead().insertRow();
-  t.kepala.forEach((h) => kepala.append(buat('th', h)));
+  const indikator = t.judul.startsWith('Indikator');
+  const tabel = buat('table', undefined, { className: 'lapor' + (t.kepala.length > 10 && !indikator ? ' padat' : '') });
+  const atas = tabel.createTHead().insertRow(), bawah = tabel.tHead.insertRow();
+  let grup = null;
+  t.kepala.forEach((h) => {
+    const [g, sub] = h.split(': ');
+    if (!sub) { atas.append(buat('th', h, { rowSpan: 2 })); grup = null; return; }
+    if (grup?.textContent === g) grup.colSpan += 1;
+    else { grup = buat('th', g); atas.append(grup); }
+    bawah.append(buat('th', sub));
+  });
   const badan = tabel.createTBody();
   t.baris.forEach((b) => {
     const tr = badan.insertRow();
-    b.forEach((v) => { tr.insertCell().textContent = typeof v === 'number' ? angka(v) : v; });
+    if (indikator && b[1]) tr.className = 'utama';
+    b.forEach((v, n) => {
+      const sel = tr.insertCell();
+      sel.textContent = typeof v === 'number' ? (n ? angka(v) : v) : v === '' ? (indikator && n < 3 ? '' : '-') : v;
+      sel.className = n === 0 ? 'no' : n === 1 || (indikator && n === 2) ? 'uraian' : 'angka';
+    });
   });
   const gulir = buat('div', undefined, { className: 'gulir' });
   gulir.append(tabel);
@@ -105,7 +118,11 @@ function halamanLaporan(nomor) {
       tabel = hasil;
       const kop = elemenKop(k);
       const judulLaporan = buat('p', `Laporan data triwulan ${ROMAWI[tw.value - 1]} tahun ${tahun.value}`, { className: 'judul-laporan' });
-      lembar.replaceChildren(kop, judulLaporan, ...tabel.flatMap((t) => [buat('h3', t.judul), elemenTabel(t)]));
+      lembar.replaceChildren(kop, judulLaporan, ...tabel.map((t) => {
+        const bagian = buat('section', undefined, { className: 'bagian' });
+        bagian.append(buat('h3', t.judul), elemenTabel(t));
+        return bagian;
+      }), buat('p', 'Dicetak pada ' + new Date().toLocaleDateString('id-ID', { dateStyle: 'long' }), { className: 'dicetak' }));
       excel.disabled = cetak.disabled = false;
     } catch (e) {
       if (ini === ke) lembar.replaceChildren(buat('p', 'Gagal memuat: ' + e.message));
