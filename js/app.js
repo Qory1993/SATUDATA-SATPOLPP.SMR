@@ -59,7 +59,7 @@ function tampilApp(p) {
   const tautan = (nama) => [...el('menu').querySelectorAll('a')].find((a) => a.textContent === nama);
   [['Dashboard', 'Beranda'], ['Sekretariat', 'Data bidang'], ['Data Integrasi', 'Laporan dan data'], ['Pengaturan', 'Administrasi']]
     .forEach(([nama, label]) => tautan(nama)?.before(Object.assign(document.createElement('span'), { textContent: label })));
-  el('siapa').textContent = [p.nama, p.role === 'admin' ? 'Admin' : 'Operator', p.bidang]
+  el('siapa').textContent = [p.nama, p.role === 'admin' ? 'Admin' : p.bidang_id ? 'Operator' : 'Pimpinan', p.bidang]
     .filter(Boolean).join(', ');
   el('layar-masuk').hidden = true;
   el('layar-app').hidden = false;

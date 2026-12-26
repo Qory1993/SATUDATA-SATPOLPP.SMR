@@ -1,4 +1,4 @@
-const BIDANG_PILIHAN = [[1, 'Sekretariat'], [3, 'Trantibum'], [2, 'PPUD'], [4, 'SDA'], [5, 'Linmas']];
+const BIDANG_PILIHAN = [[1, 'Sekretariat'], [3, 'Trantibum'], [2, 'PPUD'], [4, 'SDA'], [5, 'Linmas'], [0, 'Pimpinan (hanya lihat)']];
 
 async function panggilPengguna(body) {
   const { data, error } = await db.functions.invoke('sd-pengguna', { body });
@@ -16,7 +16,7 @@ function kelolaPengguna() {
   const pilihBidang = (awal) => {
     const s = buat('select');
     BIDANG_PILIHAN.forEach(([id, n]) => s.append(new Option(n, id)));
-    if (awal) s.value = awal;
+    if (awal !== undefined) s.value = awal ?? 0;
     return s;
   };
   const jalankan = async (kerja, sukses) => {
@@ -45,14 +45,14 @@ function kelolaPengguna() {
       ganti.onclick = () => jalankan(() => panggilPengguna({ aksi: 'sandi', id: u.id, sandi: sandi.value }), 'Kata sandi diganti.');
       tr.insertCell().append(sandi, ganti);
     });
-    daftar.replaceChildren(data.length ? tabel : buat('p', 'Belum ada operator.'));
+    daftar.replaceChildren(data.length ? tabel : buat('p', 'Belum ada akun.'));
   };
 
   const form = buat('form');
-  form.innerHTML = `<h3>Tambah operator</h3>
+  form.innerHTML = `<h3>Tambah akun</h3>
     <label>Nama pengguna<input name="pengguna" autocomplete="off" required></label>
     <label>Kata sandi (minimal 8 karakter)<input name="sandi" type="password" autocomplete="new-password" minlength="8" required></label>
-    <label>Bidang</label><button>Tambah operator</button>`;
+    <label>Bidang</label><button>Tambah akun</button>`;
   const bidangBaru = pilihBidang();
   bidangBaru.setAttribute('aria-label', 'Bidang');
   form.querySelector('button').before(bidangBaru);
@@ -61,7 +61,7 @@ function kelolaPengguna() {
     jalankan(async () => {
       await panggilPengguna({ aksi: 'tambah', pengguna: form.elements.pengguna.value, sandi: form.elements.sandi.value, bidang_id: bidangBaru.value });
       form.reset();
-    }, 'Operator ditambahkan.');
+    }, 'Akun ditambahkan.');
   };
   kotak.append(buat('h3', 'Kelola pengguna'), pesan, daftar, form);
   muat().catch((e) => { pesan.textContent = 'Gagal memuat: ' + e.message; });

@@ -37,3 +37,16 @@ th{color:var(--teks);font-size:.9rem}
 @keyframes isi{from{transform:scaleY(0)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important}}
 @media screen and (max-width:48rem){nav{width:auto}nav::before,nav span{display:none}nav a{border-left:0}}
+/* tabel mengalir mengikuti halaman, bukan kotak bergulir */
+@media screen{
+.gulir{max-height:none;border:0;border-radius:0;box-shadow:none}
+thead{position:static}
+table{border-top:1px solid var(--garis);border-left:1px solid var(--garis);font-size:.9rem}
+th,td{padding:.45rem .5rem}
+td.nama,.rekap td:nth-child(2){min-width:10rem}
+.definisi{min-width:12rem;font-size:.85rem}
+td input,.rekap td input{width:4.5rem}
+.rekap td input.teks,#tabel-khusus td input{width:8rem}
+input[type=number]{appearance:textfield}
+input[type=number]::-webkit-inner-spin-button{appearance:none}
+}
