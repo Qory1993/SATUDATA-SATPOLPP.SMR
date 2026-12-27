@@ -128,3 +128,9 @@ body{font:9.5pt/1.35 Arial,sans-serif}
 @media print{#tabel-khusus{display:none}}
 .pengguna td input[type=password]{width:10rem;display:inline-block;margin-right:.5rem}
 .pengguna td button{display:inline-block}
+.pensil{font-size:1rem;padding:.15rem .6rem;vertical-align:middle}
+#judul dialog{font-size:1rem;font-weight:400}
+#muat{position:fixed;top:1rem;left:50%;transform:translateX(-50%);z-index:50;display:flex;gap:.6rem;align-items:center;padding:.5rem 1rem;border-radius:99px;background:#141824;color:#fff;font-weight:600;box-shadow:0 6px 20px #0004;pointer-events:none}
+#muat::before{content:"";width:1rem;height:1rem;border:3px solid #fff5;border-top-color:#fff;border-radius:50%;animation:putar .8s linear infinite}
+@keyframes putar{to{transform:rotate(360deg)}}
+@media print{.pensil,#muat{display:none!important}}

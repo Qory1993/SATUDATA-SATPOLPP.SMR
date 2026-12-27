@@ -80,7 +80,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
 
     const tabel = buat('table');
     const kepala = tabel.createTHead().insertRow();
-    ['No', 'Indikator', 'Sub indikator', 'Definisi operasional', 'Satuan', 'TW I', 'TW II', 'TW III', 'TW IV', 'Total', ...(admin ? ['Kelola'] : [])]
+    ['No', 'Indikator', 'Sub indikator', 'Definisi operasional', 'Satuan', 'Triwulan I', 'Triwulan II', 'Triwulan III', 'Triwulan IV', 'Total', ...(admin ? ['Kelola'] : [])]
       .forEach((h) => kepala.append(buat('th', h)));
     const badan = tabel.createTBody();
     const form = buat('form');
@@ -171,7 +171,7 @@ async function halaman(nama, profil, tahun = new Date().getFullYear()) {
         <label>Satuan<input name="satuan" list="satuan" required></label>
         <datalist id="satuan"></datalist>
         <label>Cara hitung total<select name="cara">
-          <option value="jumlah">Jumlahkan TW I–IV</option>
+          <option value="jumlah">Jumlahkan Triwulan I–IV</option>
           <option value="terakhir">Posisi triwulan terakhir</option></select></label>
         <label>Indikator utama (untuk sub indikator)<select name="induk"><option value="">Tidak ada</option></select></label>
         <p class="pesan galat" role="alert"></p>

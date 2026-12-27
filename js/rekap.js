@@ -4,20 +4,20 @@ const hitung = (grup, judul, fn) => ({ grup, judul, hitung: fn });
 const TW = ['tw1', 'tw2', 'tw3', 'tw4'], KONDISI = ['baik', 'rr', 'rb'];
 const sama = (grup, x) => isian(grup, x.map((n) => [n]));
 const MODUL = {
-  pegawai: { judul: 'Kepegawaian per unit kerja', tw: true, kolom: [
+  pegawai: { nomor: 1, judul: 'Kepegawaian per unit kerja', tw: true, kolom: [
     ...sama('Status kepegawaian', ['PNS', 'PPPK', 'Non-ASN']), hitung('Status kepegawaian', 'Total', (d) => jumlah(d, ['PNS', 'PPPK', 'Non-ASN'])),
     ...sama('Golongan ruang (PNS)', ['Gol. I', 'Gol. II', 'Gol. III', 'Gol. IV']),
     ...sama('Tingkat pendidikan', ['< SMA', 'SMA', 'D3', 'S1/D4', 'S2', 'S3']),
     ...sama('Jenis kelamin', ['Laki-laki', 'Perempuan'])] },
-  sarpras: { judul: 'Sarana dan prasarana', tw: true, kolom: [
+  sarpras: { nomor: 2, judul: 'Sarana dan prasarana', tw: true, kolom: [
     ...isian('', [['satuan', 'Satuan', true]]),
     ...isian('Kondisi barang (unit)', [['baik', 'Baik'], ['rr', 'Rusak ringan'], ['rb', 'Rusak berat']]),
     hitung('Kondisi barang (unit)', 'Jumlah', (d) => jumlah(d, KONDISI)),
     hitung('', 'Kondisi baik (%)', (d) => jumlah(d, KONDISI) ? jumlah(d, ['baik']) / jumlah(d, KONDISI) * 100 : null),
     ...isian('', [['ket', 'Kepemilikan / keterangan', true]])] },
-  anggaran: { judul: 'Target dan realisasi anggaran (Rp)', kolom: [
+  anggaran: { nomor: 3, judul: 'Target dan realisasi anggaran (Rp)', kolom: [
     ...isian('', [['target', 'Target / pagu']]),
-    ...isian('Realisasi', [['tw1', 'TW I'], ['tw2', 'TW II'], ['tw3', 'TW III'], ['tw4', 'TW IV']]),
+    ...isian('Realisasi', [['tw1', 'Triwulan I'], ['tw2', 'Triwulan II'], ['tw3', 'Triwulan III'], ['tw4', 'Triwulan IV']]),
     hitung('Realisasi', 'Total', (d) => jumlah(d, TW)),
     hitung('', 'Sisa anggaran', (d) => jumlah(d, ['target']) - jumlah(d, TW)),
     hitung('', 'Serapan (%)', (d) => Number(d.target) ? jumlah(d, TW) / d.target * 100 : null),
@@ -125,7 +125,7 @@ async function tabelRekap(modul, profil, tahun, triwulan) {
   segarkan();
   const gulir = buat('div', undefined, { className: 'gulir' });
   gulir.append(tabel);
-  kotak.append(buat('h3', `${m.judul}, ${m.tw ? 'TW ' + triwulan + ' ' : 'tahun '}${tahun}`));
+  kotak.append(buat('h3', `${m.nomor ? m.nomor + '. ' : ''}${m.judul}, ${m.tw ? 'Triwulan ' + ['I', 'II', 'III', 'IV'][triwulan - 1] + ' ' : 'tahun '}${tahun}`));
   if (boleh) {
     const tambah = buat('button', 'Tambah baris', { type: 'button', className: 'tambah' });
     tambah.onclick = () => bukaForm();

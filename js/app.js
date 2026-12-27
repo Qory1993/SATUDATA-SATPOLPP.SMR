@@ -41,9 +41,9 @@ function ikon(nama) {
 function pilih(tautan) {
   el('menu').querySelectorAll('a').forEach((a) => a.removeAttribute('aria-current'));
   tautan.setAttribute('aria-current', 'page');
-  el('judul').textContent = tautan.textContent;
-  halaman(tautan.textContent, profil);
-  tabelKhusus(tautan.textContent, profil);
+  pasangJudul(tautan, profil.role === 'admin');
+  halaman(tautan.dataset.kunci, profil);
+  tabelKhusus(tautan.dataset.kunci, profil);
 }
 
 function tampilApp(p) {
@@ -52,11 +52,12 @@ function tampilApp(p) {
   el('menu').replaceChildren(...daftar.map((nama) => {
     const a = document.createElement('a');
     a.href = '#' + nama.toLowerCase();
-    a.append(ikon(nama), nama);
+    a.dataset.kunci = nama;
+    a.append(ikon(nama), label(nama));
     a.onclick = () => pilih(a);
     return a;
   }));
-  const tautan = (nama) => [...el('menu').querySelectorAll('a')].find((a) => a.textContent === nama);
+  const tautan = (nama) => [...el('menu').querySelectorAll('a')].find((a) => a.dataset.kunci === nama);
   [['Dashboard', 'Beranda'], ['Sekretariat', 'Data bidang'], ['Data Integrasi', 'Laporan dan data'], ['Pengaturan', 'Administrasi']]
     .forEach(([nama, label]) => tautan(nama)?.before(Object.assign(document.createElement('span'), { textContent: label })));
   el('siapa').textContent = [p.nama, p.role === 'admin' ? 'Admin' : p.bidang_id ? 'Operator' : 'Pimpinan', p.bidang]
@@ -74,6 +75,7 @@ async function muat() {
       await keluar();
       return tampilMasuk('Akun Anda belum aktif. Hubungi admin.');
     }
+    await muatNama();
     tampilApp(p);
   } catch (e) {
     tampilMasuk(e.message);

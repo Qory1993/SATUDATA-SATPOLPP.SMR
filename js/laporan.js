@@ -40,8 +40,8 @@ async function susunLaporan(bidang, tahun, tw) {
   const periode = tw ? [tw] : [1, 2, 3, 4]; // tw 0 = tahunan
   for (const nama of bidang) {
     const id = BIDANG_MENU[nama];
-    if (id) tabel.push({ judul: `Indikator ${nama}`,
-      kepala: ['No', 'Indikator', 'Sub indikator', 'Satuan', ...periode.map((t) => 'TW ' + ROMAWI[t - 1]), ...(tw ? [] : ['Total'])],
+    if (id) tabel.push({ judul: `Indikator ${label(nama)}`,
+      kepala: ['No', 'Indikator', 'Sub indikator', 'Satuan', ...periode.map((t) => 'Triwulan ' + ROMAWI[t - 1]), ...(tw ? [] : ['Total'])],
       baris: d.daftar(id).map(([no, i]) => [no, utamaInd(i) ? i.nama : '', utamaInd(i) ? '' : i.nama, i.satuan,
         ...periode.map((t) => bulat(d.perTw(i, t))), ...(tw ? [] : [bulat(d.total(i))])]) });
     const khusus = await cek(db.from('sd_tabel').select('*').eq('bidang_id', ID_BIDANG[nama]).order('id'));
@@ -49,7 +49,7 @@ async function susunLaporan(bidang, tahun, tw) {
       const isi = await cek(db.from('sd_tabel_baris').select('triwulan,data').eq('tabel_id', t.id).eq('tahun', tahun).order('id'));
       for (const q of periode) {
         const baris = isi.filter((r) => r.triwulan === q);
-        if (baris.length) tabel.push({ judul: `${t.nama}, TW ${ROMAWI[q - 1]}`, kepala: ['No', ...t.kolom.map((k) => k.nama)],
+        if (baris.length) tabel.push({ judul: `${t.nama}, Triwulan ${ROMAWI[q - 1]}`, kepala: ['No', ...t.kolom.map((k) => k.nama)],
           baris: baris.map((r, n) => [n + 1, ...t.kolom.map((k) => r.data[k.id] ?? '')]) });
       }
     }
@@ -68,7 +68,7 @@ async function susunLaporan(bidang, tahun, tw) {
       for (const t of m.tw ? periode : [0]) {
         const peta = Object.fromEntries(isi.filter((r) => r.triwulan === t).map((r) => [r.baris, r.data]));
         if (!tw && m.tw && !Object.keys(peta).length) continue;
-        tabel.push({ judul: m.judul + (t ? `, TW ${ROMAWI[t - 1]}` : ''),
+        tabel.push({ judul: (m.nomor ? m.nomor + '. ' : '') + m.judul + (t ? `, Triwulan ${ROMAWI[t - 1]}` : ''),
           kepala: ['No', 'Uraian', ...kolom.map((c) => c.grup ? `${c.grup}: ${c.judul}` : c.judul)],
           baris: baris.map((b, no) => [no + 1, b.nama, ...kolom.map((c) => {
             const r = peta[b.nama] || {};
@@ -120,7 +120,7 @@ const pilihanTahun = () => {
 const twSekarang = () => Math.floor(new Date().getMonth() / 3) + 1;
 
 function halamanLaporan(nomor) {
-  const bidang = pilihan([['', 'Semua bidang'], ...HALAMAN_BIDANG.map((n) => [n, n])], '');
+  const bidang = pilihan([['', 'Semua bidang'], ...HALAMAN_BIDANG.map((n) => [n, label(n)])], '');
   const tahun = pilihanTahun();
   const tw = pilihan([[0, 'Tahunan'], ...ROMAWI.map((r, n) => [n + 1, 'Triwulan ' + r])], twSekarang());
   const excel = buat('button', 'Unduh Excel', { type: 'button' });
@@ -184,7 +184,7 @@ function ukuran(persen, teks) {
 function kepalaBidang(nama, angkaRingkas) {
   const kotak = buat('div', undefined, { className: 'kepala-bidang' });
   const judul = buat('h3');
-  judul.append(ikon(nama), nama);
+  judul.append(ikon(nama), label(nama));
   kotak.append(judul, ...angkaRingkas.map(([label, nilai]) => {
     const d = buat('div', label);
     d.append(buat('b', nilai));
@@ -225,7 +225,7 @@ async function halamanDashboard(nomor, tahun = new Date().getFullYear()) {
           const jalur = buat('span'), batang = buat('i');
           batang.style.height = Math.min(100, (v || 0) / maks * 100) + '%';
           jalur.append(batang);
-          kolom.append(buat('b', v == null ? '-' : angka(v)), jalur, buat('div', 'TW ' + ROMAWI[n]));
+          kolom.append(buat('b', v == null ? '-' : angka(v)), jalur, buat('div', 'Triwulan ' + ROMAWI[n]));
           grafik.append(kolom);
         });
         kartu.append(grafik);
@@ -259,8 +259,8 @@ async function cari(kata) {
     const daftar = buat('ul');
     hasil.forEach(([hal, teks]) => {
       const li = buat('li');
-      const a = buat('a', `${hal}: ${teks}`, { href: '#' + String(hal).toLowerCase() });
-      a.onclick = () => [...document.querySelectorAll('#menu a')].find((m) => m.textContent === hal)?.click();
+      const a = buat('a', `${label(hal)}: ${teks}`, { href: '#' + String(hal).toLowerCase() });
+      a.onclick = () => [...document.querySelectorAll('#menu a')].find((m) => m.dataset.kunci === hal)?.click();
       li.append(a);
       daftar.append(li);
     });
