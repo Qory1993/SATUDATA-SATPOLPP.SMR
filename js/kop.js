@@ -37,7 +37,7 @@ async function halamanPengaturan(nomor) {
     let logo = k.logo;
     const form = buat('form');
     form.innerHTML = `<h3>Kop laporan</h3>
-      <label>Nama instansi<input name="instansi" required></label>
+      <label>Nama instansi (Enter untuk baris baru)<textarea name="instansi" rows="3" required></textarea></label>
       <label>Alamat<input name="alamat"></label>
       <label>Situs<input name="situs"></label>
       <label>Logo (PNG atau JPG)<input name="berkas" type="file" accept="image/png,image/jpeg"></label>
